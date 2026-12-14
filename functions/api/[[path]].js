@@ -1,1 +1,171 @@
+class E extends Error { constructor(c, m) { super(m); this.c = c; } }
+
+const clean = (v, n) => String(v ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
+const dn = s => Date.parse(s + 'T00:00:00Z') / 864e5;
+const isDate = s => /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(dn(s));
+const today = (tz = 1) => new Date(Date.now() + tz * 36e5).toISOString().slice(0, 10);
+
+async function sha(t) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function randomHex(bytes) {
+  const arr = new Uint8Array(bytes);
+  crypto.getRandomValues(arr);
+  return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function purge(db, t) {
+  await db.prepare('DELETE FROM members WHERE challenge_id IN (SELECT id FROM challenges WHERE end < ?)').bind(t).run();
+  await db.prepare('DELETE FROM challenges WHERE end < ?').bind(t).run();
+  const limit = Date.now() - 864e5;
+  await db.prepare('DELETE FROM accounts WHERE id NOT IN (SELECT DISTINCT account_id FROM members) AND (joined = 1 OR created < ?)').bind(limit).run();
+}
+
+export async function onRequest(context) {
+  const { request, env } = context;
+  const db = env.DB;
+  const tz = +(env.TZ_HOURS ?? 1);
+  const resJson = (c, data) => new Response(JSON.stringify(data), {
+    status: c,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
+  });
+
+  try {
+    if (!db) throw new E(500, 'Base de données D1 non liée (variable DB manquante)');
+    const t = today(tz);
+    await purge(db, t);
+
+    const u = new URL(request.url);
+    const p = u.pathname;
+    const get = request.method === 'GET';
+    const post = request.method === 'POST';
+
+    let b = {};
+    if (post) {
+      const txt = await request.text();
+      if (txt.length > 1e4) throw new E(413, 'Requête trop grande');
+      try { b = JSON.parse(txt || '{}'); } catch { throw new E(400, 'JSON invalide'); }
+    }
+
+    const tok = request.headers.get('x-token');
+    let me = null;
+    if (tok) {
+      const h = await sha(String(tok));
+      me = await db.prepare('SELECT * FROM accounts WHERE hash = ?').bind(h).first();
+    }
+    const auth = () => { if (!me) throw new E(401, 'Compte requis ou expiré'); return me; };
+    const total = c => dn(c.end) - dn(c.start) + 1;
+
+    // 1. Liste des chalenges
+    if (get && p === '/api/challenges') {
+      const q = u.searchParams;
+      const type = q.get('type') || '';
+      const country = (q.get('country') || '').toLowerCase();
+      const city = (q.get('city') || '').toLowerCase();
+      const { results } = await db.prepare(`
+        SELECT c.*, COUNT(m.account_id) as n
+        FROM challenges c LEFT JOIN members m ON c.id = m.challenge_id
+        GROUP BY c.id ORDER BY c.start ASC
+      `).all();
+      return resJson(200, results
+        .filter(c => (!type || c.type === type) && (!country || c.country.toLowerCase().includes(country)) && (!city || c.city.toLowerCase().includes(city)))
+        .map(c => ({ id: c.id, type: c.type, title: c.title, book: c.book, cycles: c.cycles, start: c.start, end: c.end, country: c.country, city: c.city, n: c.n, total: total(c) }))
+      );
+    }
+
+    // 2. Création de compte
+    if (post && p === '/api/accounts') {
+      const name = clean(b.username, 20), country = clean(b.country, 40), city = clean(b.city, 40);
+      const phone = clean(b.phone, 20).replace(/[^\d+() -]/g, '');
+      if (name.length < 3 || !country || !city) throw new E(400, 'Nom d’utilisateur (3 caractères minimum), pays et ville obligatoires');
+      const count = await db.prepare('SELECT COUNT(*) as c FROM accounts').first('c');
+      if (count > 20000) throw new E(503, 'Service saturé');
+      const exists = await db.prepare('SELECT id FROM accounts WHERE LOWER(name) = LOWER(?)').bind(name).first();
+      if (exists) throw new E(409, 'Ce nom d’utilisateur est déjà pris');
+      const id = crypto.randomUUID(), token = randomHex(24), hash = await sha(token);
+      await db.prepare('INSERT INTO accounts (id, name, country, city, phone, hash, created, joined) VALUES (?, ?, ?, ?, ?, ?, ?, 0)')
+        .bind(id, name, country, city, phone, hash, Date.now()).run();
+      return resJson(200, { token, username: name });
+    }
+
+    // 3. Création de chalenge
+    if (post && p === '/api/challenges') {
+      const a = auth();
+      const type = ['nt', 'jean', 'cor', 'livre', 'libre'].includes(b.type) ? b.type : '';
+      const title = clean(b.title, 80), book = clean(b.book, 3).toUpperCase();
+      const cycles = Math.min(10, Math.max(1, +b.cycles | 0));
+      if (!type || !title || !isDate(b.start) || !isDate(b.end)) throw new E(400, 'Type, intitulé et dates obligatoires');
+      if (b.end < b.start || dn(b.end) - dn(b.start) > 399) throw new E(400, 'Période invalide (400 jours maximum)');
+      if (b.end < t) throw new E(400, 'La date de fin est déjà passée');
+      if (type === 'livre' && !/^[1-3A-Z]{3}$/.test(book)) throw new E(400, 'Livre invalide');
+      const myCount = await db.prepare('SELECT COUNT(*) as c FROM challenges WHERE by_id = ?').bind(a.id).first('c');
+      if (myCount >= 3) throw new E(400, 'Trois chalenges maximum par compte');
+      const id = crypto.randomUUID().slice(0, 8);
+      const bk = type === 'livre' ? book : '';
+      await db.batch([
+        db.prepare('INSERT INTO challenges (id, type, title, book, cycles, start, end, country, city, by_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+          .bind(id, type, title, bk, cycles, b.start, b.end, a.country, a.city, a.id),
+        db.prepare('INSERT INTO members (challenge_id, account_id, done) VALUES (?, ?, 0)').bind(id, a.id),
+        db.prepare('UPDATE accounts SET joined = 1 WHERE id = ?').bind(a.id)
+      ]);
+      const c = { id, type, title, book: bk, cycles, start: b.start, end: b.end, country: a.country, city: a.city };
+      return resJson(200, { ...c, n: 1, total: total(c) });
+    }
+
+    // 4. Détail d'un chalenge
+    let m;
+    if (get && (m = p.match(/^\/api\/challenges\/([\w-]+)$/))) {
+      const c = await db.prepare('SELECT * FROM challenges WHERE id = ?').bind(m[1]).first();
+      if (!c) throw new E(404, 'Chalenge introuvable');
+      const { results } = await db.prepare(`
+        SELECT a.id, a.name, a.country, a.city, m.done
+        FROM members m JOIN accounts a ON m.account_id = a.id
+        WHERE m.challenge_id = ?
+      `).bind(c.id).all();
+      return resJson(200, {
+        id: c.id, type: c.type, title: c.title, book: c.book, cycles: c.cycles, start: c.start, end: c.end, country: c.country, city: c.city,
+        n: results.length, total: total(c),
+        people: results.map(r => ({ username: r.name, country: r.country, city: r.city, done: r.done, me: !!me && me.id === r.id }))
+      });
+    }
+
+    // 5. Adhérer ou valider une étape
+    if (post && (m = p.match(/^\/api\/challenges\/([\w-]+)\/(join|step)$/))) {
+      const a = auth();
+      const c = await db.prepare('SELECT * FROM challenges WHERE id = ?').bind(m[1]).first();
+      if (!c) throw new E(404, 'Chalenge introuvable');
+      if (m[2] === 'join') {
+        await db.batch([
+          db.prepare('INSERT OR IGNORE INTO members (challenge_id, account_id, done) VALUES (?, ?, 0)').bind(c.id, a.id),
+          db.prepare('UPDATE accounts SET joined = 1 WHERE id = ?').bind(a.id)
+        ]);
+        return resJson(200, { ok: 1 });
+      }
+      const mem = await db.prepare('SELECT done FROM members WHERE challenge_id = ? AND account_id = ?').bind(c.id, a.id).first();
+      if (!mem) throw new E(403, 'Adhérez d’abord au chalenge');
+      const tot = total(c), open = Math.min(tot, dn(t) - dn(c.start) + 1);
+      if (mem.done >= open) throw new E(400, mem.done >= tot ? 'Déjà terminé' : 'La prochaine étape n’est pas encore ouverte');
+      const nextDone = mem.done + 1;
+      await db.prepare('UPDATE members SET done = ? WHERE challenge_id = ? AND account_id = ?').bind(nextDone, c.id, a.id).run();
+      return resJson(200, { done: nextDone, total: tot });
+    }
+
+    // 6. Supprimer son compte
+    if (post && p === '/api/delete-me') {
+      const a = auth();
+      await db.batch([
+        db.prepare('DELETE FROM members WHERE account_id = ?').bind(a.id),
+        db.prepare('DELETE FROM challenges WHERE id NOT IN (SELECT DISTINCT challenge_id FROM members)'),
+        db.prepare('DELETE FROM accounts WHERE id = ?').bind(a.id)
+      ]);
+      return resJson(200, { ok: 1 });
+    }
+
+    throw new E(404, 'Introuvable');
+  } catch (e) {
+    return resJson(e.c || 500, { error: e.c ? e.message : 'Erreur serveur' });
+  }
+}
 
