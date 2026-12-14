@@ -1,0 +1,195 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1f2a5a">
+<title>Ma lecture du jour</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light;--bg:#f3f5fb;--ink:#161b33;--head:#1f2a5a;--soft:#dde2f2;--gold:#b87d00;--ok:#1f7a54}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11142a;--ink:#e6e8f5;--head:#aab6f0;--soft:#272c4d;--gold:#f0b83c;--ok:#5fcf9d}}
+body{margin:0 auto;max-width:40rem;padding:1rem;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+h1,h2,h3,#text{font-family:Georgia,serif}h1{color:var(--head);margin:.3rem 0}
+button,input{font:inherit;padding:.6rem .9rem;border-radius:.6rem;border:1px solid var(--soft);background:var(--soft);color:var(--ink)}
+button:disabled{opacity:.5}.row{display:flex;gap:.5rem;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#week{display:grid;grid-template-columns:repeat(7,1fr);gap:.3rem;margin:.8rem 0}
+#week button{padding:.5rem 0}#week .done{background:var(--ok);color:var(--bg)}#week .sel{border:2px solid var(--gold)}
+progress{width:100%;accent-color:var(--gold)}#text{font-size:1.15rem;line-height:1.75}sup{color:var(--gold);margin-right:.2rem}
+#mark{width:100%;background:var(--head);color:var(--bg);margin:1rem 0}
+[hidden]{display:none!important}#bar{position:sticky;top:0;background:var(--bg);padding:.4rem 0;display:flex;gap:.5rem}
+select,#search input{font:inherit;padding:.55rem;border-radius:.6rem;border:1px solid var(--soft);background:var(--bg);color:var(--ink);max-width:100%}
+summary{cursor:pointer;padding:.5rem 0;font-weight:600}.result{display:block;width:100%;text-align:left;margin:.4rem 0}.hit{background:var(--soft);border-bottom:2px solid var(--gold)}
+#search .row>*{flex:1 1 8rem;min-width:0}#text h2{font-size:1.3em}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--soft);border-radius:1rem;max-width:min(32rem,90vw)}dialog::backdrop{background:#0008}
+#planlist button{display:block;width:100%;text-align:left;margin:.3rem 0}#planlist .cur{border:2px solid var(--gold)}
+body{padding-bottom:4.5rem}#pickbar{position:fixed;left:0;right:0;bottom:0;padding:.6rem;background:var(--bg);border-top:1px solid var(--soft)}
+#pickbar button,#msave{width:100%;background:var(--head);color:var(--bg)}#msave{margin:1rem 0}.pk{background:var(--soft)}
+textarea,#mview input,#jr input{width:100%;box-sizing:border-box;font:inherit;padding:.55rem;border-radius:.6rem;border:1px solid var(--soft);background:var(--bg);color:var(--ink)}#mview label{display:block;margin:.6rem 0}
+dialog label{display:block;margin:.5rem 0}dialog input,dialog select,#chal input,#chal select{box-sizing:border-box;font:inherit;padding:.55rem;border-radius:.6rem;border:1px solid var(--soft);background:var(--bg);color:var(--ink)}dialog input,dialog select{width:100%}
+div.result{border:1px solid var(--soft);padding:.6rem;border-radius:.6rem}.fall{position:fixed;top:-2rem;font-size:2rem;animation:f 4s linear forwards;pointer-events:none}@keyframes f{to{transform:translateY(110vh) rotate(360deg)}}
+</style></head><body>
+<div id="bar"><button id="smaller" aria-label="Diminuer la taille du texte">A−</button><button id="bigger" aria-label="Augmenter la taille du texte">A+</button></div>
+<details id="plans"><summary id="planname"></summary><div id="planlist"></div></details>
+<dialog id="dlg"><h2 id="dt"></h2><p id="dx"></p><p id="de"></p><p class="row"><button id="dno">Annuler</button><button id="dyes"></button></p></dialog>
+<details id="chal"><summary>Chalenge</summary>
+<p class="row"><button id="ccreate">Créer un chalenge</button><button id="cout" hidden></button></p>
+<p class="row"><select id="ft"><option value="">Tous les types</option></select><input id="fc" placeholder="Pays" size="8"><input id="fv" placeholder="Ville" size="8"></p>
+<p id="cmsg" aria-live="polite"></p><div id="clist"></div><div id="cdet" hidden></div></details>
+<dialog id="adlg"><h2>Créer mon compte</h2><label>Nom d’utilisateur (3 à 20 caractères)<input id="au" maxlength="20"></label><label>Pays<input id="ac" maxlength="40"></label><label>Ville<input id="av" maxlength="40"></label><label>Téléphone (facultatif, jamais montré aux autres)<input id="ap" type="tel" maxlength="20"></label><p><small>Votre compte est supprimé automatiquement dès que vous n’avez plus aucun chalenge en cours.</small></p><p id="ae"></p><p class="row"><button id="ano">Annuler</button><button id="ayes">Créer mon compte</button></p></dialog>
+<dialog id="cdlg"><h2>Nouveau chalenge</h2><label>Type<select id="cy"></select></label><label>Intitulé<input id="ct" maxlength="80"></label><label id="cbl" hidden>Livre<select id="cb"></select></label><label>Nombre de lectures<input id="cn" type="number" min="1" max="10" value="1"></label><label>Début<input id="cs" type="date"></label><label>Fin<input id="ce" type="date"></label><p><small>Trois chalenges maximum par compte, 400 jours au plus. Un chalenge est supprimé le lendemain de sa date de fin.</small></p><p id="cerr"></p><p class="row"><button id="cno">Annuler</button><button id="cyes">Créer</button></p></dialog>
+<details id="search"><summary>Rechercher dans la Bible</summary>
+<p class="row"><select id="book" aria-label="Livre"></select><select id="chap" aria-label="Chapitre"></select><input id="verse" type="number" min="1" placeholder="Verset" aria-label="Verset" size="5"><button id="openref">Ouvrir</button></p>
+<p class="row"><input id="q" type="search" placeholder="Mot ou phrase" aria-label="Mot ou phrase"><select id="scope" aria-label="Où chercher"><option value="">Toute la Bible</option></select><button id="find">Chercher</button></p>
+<p id="info" aria-live="polite"></p><div id="results"></div></details>
+<button id="back" hidden>Revenir à la lecture du jour</button>
+<div id="day"><h1 id="title"></h1><p id="ref"></p>
+<div class="row"><button id="prev">Jour précédent</button><button id="next">Jour suivant</button></div>
+<div id="week"></div><div id="stats"></div></div>
+<div id="text" aria-live="polite"></div><button id="mark"></button>
+<p><label>Début du programme <input type="date" id="start"></label></p>
+<script>
+const ORDER="GEN Genèse 1-11,JOB Job 1-42,GEN Genèse 12-50,EXO Exode 1-40,LEV Lévitique 1-27,NUM Nombres 1-36,DEU Deutéronome 1-34,JOS Josué 1-24,JDG Juges 1-21,RUT Ruth 1-4,1SA 1_Samuel 1-31,2SA 2_Samuel 1-24,1CH 1_Chroniques 1-29,PSA Psaumes 1-150,1KI 1_Rois 1-11,PRO Proverbes 1-31,ECC Ecclésiaste 1-12,SNG Cantique 1-8,2CH 2_Chroniques 1-9,1KI 1_Rois 12-22,2CH 2_Chroniques 10-20,OBA Abdias 1-1,JOL Joël 1-3,2KI 2_Rois 1-14,JON Jonas 1-4,AMO Amos 1-9,HOS Osée 1-14,2CH 2_Chroniques 21-26,ISA Ésaïe 1-66,MIC Michée 1-7,2KI 2_Rois 15-20,2CH 2_Chroniques 27-32,NAM Nahum 1-3,ZEP Sophonie 1-3,HAB Habacuc 1-3,JER Jérémie 1-52,2KI 2_Rois 21-25,2CH 2_Chroniques 33-36,LAM Lamentations 1-5,EZK Ézéchiel 1-48,DAN Daniel 1-12,EZR Esdras 1-6,HAG Aggée 1-2,ZEC Zacharie 1-14,EST Esther 1-10,EZR Esdras 7-10,NEH Néhémie 1-13,MAL Malachie 1-4,MAT Matthieu 1-28,MRK Marc 1-16,LUK Luc 1-24,JHN Jean 1-21,ACT Actes 1-14,JAS Jacques 1-5,GAL Galates 1-6,ACT Actes 15-18,1TH 1_Thessaloniciens 1-5,2TH 2_Thessaloniciens 1-3,ACT Actes 19-20,1CO 1_Corinthiens 1-16,2CO 2_Corinthiens 1-13,ROM Romains 1-16,ACT Actes 21-28,EPH Éphésiens 1-6,PHP Philippiens 1-4,COL Colossiens 1-4,PHM Philémon 1-1,1TI 1_Timothée 1-6,TIT Tite 1-3,1PE 1_Pierre 1-5,HEB Hébreux 1-13,2TI 2_Timothée 1-4,2PE 2_Pierre 1-3,JUD Jude 1-1,1JN 1_Jean 1-5,2JN 2_Jean 1-1,3JN 3_Jean 1-1,REV Apocalypse 1-22";
+const CH=ORDER.split(',').flatMap(s=>{const[id,n,r]=s.split(' '),[a,b]=r.split('-').map(Number);return Array.from({length:b-a+1},(_,i)=>({id,n:n.replace('_',' '),c:a+i}))});
+const R=Math.round,CANON='GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV'.split(' '),NT=CANON.slice(39),ALL=CANON.flatMap(id=>CH.filter(x=>x.id===id));
+const spread=s=>Array.from({length:365},(_,i)=>s.flatMap(a=>a.slice(R(i*a.length/365),R((i+1)*a.length/365))));
+function build(id){
+ const nt=ALL.filter(x=>NT.includes(x.id)),ps=ALL.filter(x=>x.id==='PSA'),k=nt.findIndex(x=>x.id==='ACT'),ot=ALL.filter(x=>!NT.includes(x.id)),I=x=>CANON.indexOf(x.id);
+ return spread(id==='canon'?[ALL]:id==='mixte'?[ot.filter(x=>x.id!=='PSA'&&x.id!=='PRO'),nt,ALL.filter(x=>x.id==='PSA'||x.id==='PRO')]:
+  id==='mcheyne'?[ALL.filter(x=>I(x)<17),ot.filter(x=>I(x)>=17&&x.id!=='PSA'),[...ps,...nt],[...nt.slice(k),...nt.slice(0,k),...ps]]:[CH]);
+}
+const NAMES={mixte:'Mixte',canon:'De la Genèse à l’Apocalypse',chrono:'Chronologique',mcheyne:'M’Cheyne'};
+const TXT={mixte:'Chaque jour, vous lisez un passage de l’Ancien Testament, le plus souvent un du Nouveau Testament, et un Psaume ou un Proverbe en alternance. Cela représente 3 à 4 chapitres, soit environ 15 minutes. La variété aide à tenir toute l’année, même dans les livres plus difficiles.',
+canon:'Vous lisez la Bible dans l’ordre des livres, de la Genèse à l’Apocalypse, à raison d’environ 3 chapitres par jour (15 minutes). C’est le plus simple à suivre. Le Nouveau Testament commence vers la mi-octobre.',
+chrono:'Les livres sont lus dans l’ordre approximatif des événements : par exemple, Job est lu juste après les premiers chapitres de la Genèse. Environ 3 chapitres par jour (15 minutes). Le classement varie selon les auteurs : celui-ci est simplifié, par livres et grands blocs.',
+mcheyne:'Programme adapté du plan de Robert Murray M’Cheyne (XIXe siècle) : 4 lectures par jour, soit environ 20 minutes. L’Ancien Testament est lu une fois, le Nouveau Testament et les Psaumes deux fois. L’ordre exact peut différer du plan original. C’est le plus exigeant.'};
+
+const $=id=>document.getElementById(id);
+const day=(y,m,d)=>Date.UTC(y,m,d)/864e5;
+const today=()=>{const d=new Date();return day(d.getFullYear(),d.getMonth(),d.getDate())};
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return day(y,m-1,d)};
+const fmt=e=>new Date(e*864e5).toLocaleDateString('fr-FR',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'});
+let S={start:'2027-01-01',done:{}},FIRST=true;try{FIRST=!localStorage.bible;S=JSON.parse(localStorage.bible)||S}catch{}
+S.plan=NAMES[S.plan]?S.plan:'chrono';let PLAN=build(S.plan);
+const save=()=>{try{localStorage.bible=JSON.stringify(S)}catch{}};
+const clamp=i=>Math.max(0,Math.min(364,i));
+let sel=clamp(today()-parse(S.start)),token=0;
+const url=x=>`https://bible.helloao.org/api/fra_lsg/${x.id}/${x.c}.json`;
+const label=l=>l.reduce((a,x)=>{const t=a[a.length-1];t&&t.n===x.n&&t.e+1===x.c?t.e=x.c:a.push({n:x.n,s:x.c,e:x.c});return a},[]).map(t=>t.n+' '+t.s+(t.e>t.s?'–'+t.e:'')).join(', ');
+function stats(name,from,to){
+ const st=parse(S.start);let n=0,read=0,onTime=0;
+ for(let e=from;e<=to;e++){const i=e-st;if(i<0||i>364)continue;n++;if(i in S.done){read++;if(S.done[i]===e)onTime++}}
+ const p=v=>n?Math.round(100*v/n):0;
+ return `<p>${name} : <b>${p(read)} %</b> lu, dont ${p(onTime)} % le jour même<progress max="100" value="${p(read)}"></progress></p>`;
+}
+function draw(){
+ const st=parse(S.start),t=today(),d=new Date(t*864e5),mon=t-(d.getUTCDay()+6)%7;
+ $('title').textContent=`Jour ${sel+1} sur 365`;
+ $('ref').textContent=`${fmt(st+sel)} : ${label(PLAN[sel])}`;
+ $('stats').innerHTML=stats('Cette semaine',mon,mon+6)+stats('Ce mois',day(d.getUTCFullYear(),d.getUTCMonth(),1),day(d.getUTCFullYear(),d.getUTCMonth()+1,0));
+ $('week').replaceChildren(...[...'LMMJVSD'].map((l,k)=>{const i=mon+k-st,b=document.createElement('button');b.textContent=l;b.disabled=i<0||i>364;b.className=(i in S.done?'done ':'')+(i===sel?'sel':'');b.onclick=()=>go(i);return b}));
+ const m=$('mark');m.disabled=st+sel>t;
+ m.textContent=m.disabled?'Disponible le '+fmt(st+sel):sel in S.done?'Lu (toucher pour annuler)':'Marquer comme lu';
+ $('prev').disabled=!sel;$('next').disabled=sel===364;$('start').value=S.start;
+}
+const verseText=v=>(v.content||[]).map(c=>typeof c==='string'?c:c.text||'').join(' ');
+async function show(list,target){
+ const mine=++token,box=$('text');box.textContent='Chargement…';const out=document.createDocumentFragment();
+ try{for(const x of list){
+  const r=await fetch(url(x));if(!r.ok)throw 0;const j=await r.json();
+  const h=document.createElement('h2');h.textContent=x.n+' '+x.c;out.append(h);let p;
+  for(const v of j.chapter.content){
+   if(v.type==='heading'){if(x.a)continue;const t=document.createElement('h3');t.textContent=verseText(v);out.append(t);p=null}
+   else if(v.type==='verse'){if(x.a&&(v.number<x.a||v.number>x.b))continue;if(!p){p=document.createElement('p');out.append(p)}const w=document.createElement('span'),n=document.createElement('sup');n.textContent=v.number;w.append(n,verseText(v)+' ');if(v.number===target)w.className='hit';p.append(w)}
+  }
+ }if(mine===token){box.replaceChildren(out);box.querySelector('.hit')?.scrollIntoView({block:'center'})}}
+ catch{if(mine===token)box.textContent='Texte indisponible. Connectez-vous à Internet puis réessayez.'}
+}
+const load=()=>show(PLAN[sel]);
+const mode=d=>{$('day').hidden=!d;$('mark').hidden=!d;$('back').hidden=d};
+function go(i){mode(true);sel=clamp(i);draw();load()}
+const BOOK={};for(const x of CH){BOOK[x.id]??={n:x.n,max:0};BOOK[x.id].max=Math.max(BOOK[x.id].max,x.c)}
+for(const id of CANON){$('book').add(new Option(BOOK[id].n,id));$('scope').add(new Option(BOOK[id].n,id))}
+const chapters=()=>$('chap').replaceChildren(...Array.from({length:BOOK[$('book').value].max},(_,i)=>new Option('Chapitre '+(i+1),i+1)));
+$('book').onchange=chapters;chapters();
+function openRef(id,c,v){mode(false);$('search').open=false;show([{id,c,n:BOOK[id].n}],v)}
+$('openref').onclick=()=>openRef($('book').value,+$('chap').value,+$('verse').value);
+$('back').onclick=()=>go(sel);
+const norm=t=>' '+t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim()+' ';
+let INDEX;
+async function index(){
+ if(INDEX)return INDEX;
+ const r=await fetch('https://bible.helloao.org/api/fra_lsg/complete.json');if(!r.ok)throw 0;
+ return INDEX=(await r.json()).books.flatMap(b=>b.chapters.flatMap(k=>{const ch=k.chapter||k;return ch.content.filter(v=>v.type==='verse').map(v=>{const t=verseText(v);return{id:b.id,c:ch.number,v:v.number,t,k:norm(t)}})}));
+}
+$('find').onclick=async()=>{
+ const q=norm($('q').value),scope=$('scope').value,info=$('info'),res=$('results');res.replaceChildren();
+ if(!q.trim()){info.textContent='Saisissez un mot ou une phrase.';return}
+ info.textContent='Recherche… La première fois, toute la Bible est téléchargée (plusieurs Mo).';
+ try{const hits=(await index()).filter(x=>(!scope||x.id===scope)&&x.k.includes(q));
+  info.textContent=`${hits.length} verset(s) trouvé(s)`+(hits.length>100?', les 100 premiers sont affichés':'');
+  for(const x of hits.slice(0,100)){const el=document.createElement('button'),t=document.createElement('b');el.className='result';t.textContent=`${BOOK[x.id].n} ${x.c}:${x.v}`;el.append(t,' '+x.t);el.onclick=()=>openRef(x.id,x.c,x.v);res.append(el)}
+ }catch{info.textContent='Recherche impossible. Connectez-vous à Internet pour le premier téléchargement.'}
+};
+$('q').onkeydown=e=>{if(e.key==='Enter')$('find').click()};
+const size=d=>{S.size=Math.min(2.2,Math.max(.9,(S.size||1.15)+d));$('text').style.fontSize=$('results').style.fontSize=S.size+'rem';save()};
+$('smaller').onclick=()=>size(-.15);$('bigger').onclick=()=>size(.15);size(0);
+$('prev').onclick=()=>go(sel-1);$('next').onclick=()=>go(sel+1);
+$('mark').onclick=()=>{if(sel in S.done)delete S.done[sel];else S.done[sel]=today();save();draw()};
+$('start').onchange=e=>{if(!e.target.value)return;if(Object.keys(S.done).length){e.target.value=S.start;e.target.insertAdjacentText('afterend',' Date verrouillée : des lectures sont déjà validées.');return}S.start=e.target.value;save();go(today()-parse(S.start))};
+const iso=e=>new Date(e*864e5).toISOString().slice(0,10);
+function plansUI(){$('planname').textContent='Programme : '+NAMES[S.plan];
+ $('planlist').replaceChildren(...Object.keys(NAMES).map(id=>{const b=document.createElement('button');b.textContent=NAMES[id]+(id===S.plan?' (en cours)':'');b.className=id===S.plan?'cur':'';b.onclick=()=>ask(id);return b}))}
+let pending;
+function ask(id){ACT=null;pending=id;$('dt').textContent=NAMES[id];$('dx').textContent=TXT[id];$('de').textContent='Premier jour : '+label(build(id)[0]);$('dyes').textContent=id===S.plan?'Garder ce programme':'Valider ce programme';$('dlg').showModal()}
+function choose(id){
+ S.saved=S.saved||{};S.saved[S.plan]={start:S.start,done:S.done};
+ const o=S.saved[id]||{start:iso(Math.max(today(),day(2027,0,1))),done:{}};
+ S.plan=id;S.start=o.start;S.done=o.done;PLAN=build(id);save();plansUI();go(clamp(today()-parse(S.start)));
+}
+$('dno').onclick=()=>$('dlg').close();
+$('dyes').onclick=()=>{$('dlg').close();if(ACT)return ACT();if(pending!==S.plan)choose(pending);$('plans').open=false};
+let ACT,ACTA;
+const CT={nt:{n:'Lecture du Nouveau Testament',d:15,c:1},jean:{n:'Lecture de Jean',d:3,c:2},cor:{n:'Lecture de 1 et 2 Corinthiens',d:3,c:1},livre:{n:'Lecture d’un livre au choix',d:3,c:2},libre:{n:'Chalenge libre',d:7,c:1}};
+const SC={nt:NT,jean:['JHN'],cor:['1CO','2CO']};
+for(const k in CT){$('ft').add(new Option(CT[k].n,k));$('cy').add(new Option(CT[k].n,k))}
+for(const id of CANON)$('cb').add(new Option(BOOK[id].n,id));
+const api=async(m,u,b)=>{let r;try{r=await fetch(u,{method:m,headers:{'content-type':'application/json','x-token':S.acct?.token||''},body:b&&JSON.stringify(b)})}catch{throw new Error('Serveur injoignable : le Chalenge nécessite une connexion.')}
+ const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'Erreur');e.status=r.status;if(r.status===401&&S.acct){delete S.acct;save();cwho()}throw e}return j};
+const msg=t=>$('cmsg').textContent=t||'';
+const cwho=()=>{$('cout').hidden=!S.acct;$('cout').textContent='Supprimer mon compte ('+(S.acct?.username||'')+')'};
+const el=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;return e};
+function needAccount(then){if(S.acct)return then();ACTA=then;$('ae').textContent='';$('adlg').showModal()}
+$('ano').onclick=()=>$('adlg').close();
+$('ayes').onclick=async()=>{try{const r=await api('POST','/api/accounts',{username:$('au').value,country:$('ac').value,city:$('av').value,phone:$('ap').value});S.acct={token:r.token,username:r.username};save();cwho();$('adlg').close();ACTA()}catch(e){$('ae').textContent=e.message}};
+$('cout').onclick=async()=>{if(!confirm('Supprimer votre compte et vos participations ?'))return;try{await api('POST','/api/delete-me')}catch{}delete S.acct;save();cwho();$('cdet').hidden=true;$('clist').hidden=false;clist()};
+async function clist(){
+ const q=new URLSearchParams({type:$('ft').value,country:$('fc').value.trim(),city:$('fv').value.trim()});
+ try{const L=await api('GET','/api/challenges?'+q);msg(L.length?'':'Aucun chalenge en cours pour ces critères.');
+  $('clist').replaceChildren(...L.map(c=>{const d=document.createElement('div'),st=parse(c.start);d.className='result';
+   d.append(el('b',c.title),` · ${CT[c.type].n} · ${c.city}, ${c.country} · ${c.n} participant(s) · ${fmt(st)} → ${fmt(parse(c.end))}${today()<st?' (pas encore commencé)':''} `);
+   const v=el('button','Voir'),a=el('button','Adhérer');v.onclick=()=>cdet(c.id);a.onclick=()=>needAccount(()=>join(c.id));d.append(v,' ',a);return d}))}
+ catch(e){msg(e.message);$('clist').replaceChildren()}
+}
+$('ft').onchange=$('fc').oninput=$('fv').oninput=clist;$('chal').ontoggle=()=>{if($('chal').open)clist()};
+const lost=e=>{if(e.status!==404)return false;$('cdet').hidden=true;$('clist').hidden=false;clist().then(()=>msg('Ce chalenge est terminé ou n’existe plus.'));return true};
+async function join(id){try{await api('POST',`/api/challenges/${id}/join`);cdet(id)}catch(e){if(e.status===401)needAccount(()=>join(id));else lost(e)||msg(e.message)}}
+function steps(c){const n=parse(c.end)-parse(c.start)+1,ids=c.type==='livre'?[c.book]:SC[c.type];if(!ids)return Array(n).fill([]);
+ const l=ALL.filter(x=>ids.includes(x.id)),r=Array.from({length:c.cycles},()=>l).flat();return Array.from({length:n},(_,i)=>r.slice(R(i*r.length/n),R((i+1)*r.length/n)))}
+async function cdet(id){
+ try{const c=await api('GET','/api/challenges/'+id),me=c.people.find(p=>p.me),st=steps(c),t=today()-parse(c.start),box=$('cdet');
+  const kids=[el('h3',c.title),el('p',`${c.city}, ${c.country} · ${fmt(parse(c.start))} → ${fmt(parse(c.end))} · ${c.total} étape(s), une par jour`)];
+  if(me){const k=me.done;kids.push(el('p',k>=c.total?'Terminé, félicitations !':`Ma prochaine étape (jour ${k+1}) : ${label(st[k])||'lecture libre'}`));
+   if(k<c.total&&st[k].length){const l=el('button','Lire');l.onclick=()=>{mode(false);$('chal').open=false;show(st[k])};kids.push(l,' ')}
+   const a=el('button','Atteint');a.disabled=k>=c.total||k>t;a.onclick=async()=>{try{const r=await api('POST',`/api/challenges/${id}/step`);if(r.done>=r.total)party();cdet(id)}catch(e){lost(e)||msg(e.message)}};kids.push(a)}
+  else{const a=el('button','Adhérer');a.onclick=()=>needAccount(()=>join(id));kids.push(a)}
+  kids.push(el('h4','Participants'),...c.people.map(p=>el('p',`${p.me?'👉 ':''}${p.username} (${p.city}, ${p.country}) : ${p.done}/${c.total}, ${Math.round(100*p.done/c.total)} % ${p.done>=c.total?'🌸⭐':'⭐'.repeat(Math.min(p.done,5))}`)));
+  const back=el('button','Retour à la liste');back.onclick=()=>{box.hidden=true;$('clist').hidden=false;clist()};kids.push(back);
+  box.replaceChildren(...kids);box.hidden=false;$('clist').hidden=true;msg('');
+ }catch(e){lost(e)||msg(e.message)}
+}
+function party(){for(let i=0;i<40;i++){const e=el('span',['🌸','⭐','🌼','✨'][i%4]);e.className='fall';e.style.left=Math.random()*95+'vw';e.style.animationDelay=Math.random()*2+'s';document.body.append(e);setTimeout(()=>e.remove(),7000)}}
+function fill(){const k=$('cy').value,d=CT[k],s=$('cs').value||iso(today());$('ct').value=k==='livre'?'Lecture de '+BOOK[$('cb').value].n:d.n;$('cn').value=d.c;$('cbl').hidden=k!=='livre';$('cs').value=s;$('ce').value=iso(parse(s)+d.d-1)}
+$('cy').onchange=fill;$('cb').onchange=()=>{if($('cy').value==='livre')$('ct').value='Lecture de '+BOOK[$('cb').value].n};$('cs').onchange=()=>{if($('cs').value)$('ce').value=iso(parse($('cs').value)+CT[$('cy').value].d-1)};
+$('ccreate').onclick=()=>needAccount(()=>{$('cy').value='nt';fill();$('cerr').textContent='';$('cdlg').showModal()});
+$('cno').onclick=()=>$('cdlg').close();
+$('cyes').onclick=async()=>{try{const c=await api('POST','/api/challenges',{type:$('cy').value,title:$('ct').value,book:$('cb').value,cycles:$('cn').value,start:$('cs').value,end:$('ce').value});$('cdlg').close();$('chal').open=true;cdet(c.id)}catch(e){if(e.status===401){$('cdlg').close();needAccount(()=>$('cdlg').showModal())}else $('cerr').textContent=e.message}};
+cwho();plansUI();if(FIRST)$('plans').open=true;
+go(sel);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{for(const x of PLAN.slice(sel,sel+7).flat())await fetch(url(x))}).catch(()=>{});
+</script></body></html>
