@@ -37,9 +37,9 @@ export default {
 
     const db = env.DB;
     const tz = +(env.TZ_HOURS ?? 1);
-    const resJson = (c, data) => new Response(JSON.stringify(data), {
+    const resJson = (c, data, h = {}) => new Response(JSON.stringify(data), {
       status: c,
-      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...h }
     });
 
     try {
@@ -85,8 +85,12 @@ export default {
       // 2. Création de compte
       if (post && p === '/api/accounts') {
         const name = clean(b.username, 20), country = clean(b.country, 40), city = clean(b.city, 40);
-        const phone = clean(b.phone, 20).replace(/[^\d+() -]/g, '');
+        const phone = clean(b.phone, 20).replace(/[^\d+]/g, '');
         if (name.length < 3 || !country || !city) throw new E(400, 'Nom d’utilisateur (3 caractères minimum), pays et ville obligatoires');
+        // Un seul compte : refusé si ce navigateur possède déjà un compte valide, ou si le numéro de téléphone est déjà utilisé.
+        const dev = ((request.headers.get('cookie') || '').match(/(?:^|;\s*)dev=([0-9a-f]{48})/) || [])[1];
+        if (dev && await db.prepare('SELECT id FROM accounts WHERE hash = ?').bind(await sha(dev)).first()) throw new E(409, 'Un compte existe déjà sur cet appareil : un seul compte est autorisé.');
+        if (phone.replace(/\D/g, '').length >= 6 && await db.prepare("SELECT id FROM accounts WHERE REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '(', ''), ')', '') = ?").bind(phone).first()) throw new E(409, 'Un compte existe déjà avec ce numéro de téléphone : un seul compte est autorisé.');
         const count = await db.prepare('SELECT COUNT(*) as c FROM accounts').first('c');
         if (count > 20000) throw new E(503, 'Service saturé');
         const exists = await db.prepare('SELECT id FROM accounts WHERE LOWER(name) = LOWER(?)').bind(name).first();
@@ -94,15 +98,24 @@ export default {
         const id = crypto.randomUUID(), token = randomHex(24), hash = await sha(token);
         await db.prepare('INSERT INTO accounts (id, name, country, city, phone, hash, created, joined) VALUES (?, ?, ?, ?, ?, ?, ?, 0)')
           .bind(id, name, country, city, phone, hash, Date.now()).run();
-        return resJson(200, { token, username: name });
+        return resJson(200, { token, username: name }, { 'set-cookie': `dev=${token}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax` });
       }
 
       // 3. Création de challenge
       if (post && p === '/api/challenges') {
         const a = auth();
-        const type = ['nt', 'jean', 'cor', 'livre', 'libre'].includes(b.type) ? b.type : '';
+        const type = ['nt', 'jean', 'cor', 'perso', 'livre', 'libre'].includes(b.type) ? b.type : '';
         const title = clean(b.title, 80), book = clean(b.book, 3).toUpperCase();
-        const cycles = Math.min(10, Math.max(1, +b.cycles | 0));
+        const passages = clean(b.passages, 400);
+        const cycles = Math.floor(+b.cycles);
+        if (!(cycles >= 1) || cycles > 10) throw new E(400, 'Le nombre de lectures doit être compris entre 1 et 10');
+        if (type === 'perso') {
+          const ok = passages.split(';').length <= 10 && passages.split(';').every(x => {
+            const q = x.match(/^([1-3A-Z]{3}) (\d{1,3})(?::(\d{1,3}))?-(\d{1,3})(?::(\d{1,3}))?$/);
+            return q && +q[2] >= 1 && +q[4] >= +q[2] && (+q[2] < +q[4] || !q[3] || !q[5] || +q[3] <= +q[5]);
+          });
+          if (!ok) throw new E(400, 'Passages invalides');
+        }
         if (!type || !title || !isDate(b.start) || !isDate(b.end)) throw new E(400, 'Type, intitulé et dates obligatoires');
         if (b.end < b.start || dn(b.end) - dn(b.start) > 399) throw new E(400, 'Période invalide (400 jours maximum)');
         if (b.end < t) throw new E(400, 'La date de fin est déjà passée');
@@ -110,7 +123,7 @@ export default {
         const myCount = await db.prepare('SELECT COUNT(*) as c FROM challenges WHERE by_id = ?').bind(a.id).first('c');
         if (myCount >= 3) throw new E(400, 'Trois challenges maximum par compte');
         const id = crypto.randomUUID().slice(0, 8);
-        const bk = type === 'livre' ? book : '';
+        const bk = type === 'livre' ? book : type === 'perso' ? passages : '';
         await db.batch([
           db.prepare('INSERT INTO challenges (id, type, title, book, cycles, start, end, country, city, by_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
             .bind(id, type, title, bk, cycles, b.start, b.end, a.country, a.city, a.id),

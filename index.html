@@ -23,6 +23,8 @@ body{padding-bottom:4.5rem}#pickbar{position:fixed;left:0;right:0;bottom:0;paddi
 textarea,#mview input,#jr input{width:100%;box-sizing:border-box;font:inherit;padding:.55rem;border-radius:.6rem;border:1px solid var(--soft);background:var(--bg);color:var(--ink)}#mview label{display:block;margin:.6rem 0}
 dialog label{display:block;margin:.5rem 0}dialog input,dialog select,#chal input,#chal select{box-sizing:border-box;font:inherit;padding:.55rem;border-radius:.6rem;border:1px solid var(--soft);background:var(--bg);color:var(--ink)}dialog input,dialog select{width:100%}
 div.result{border:1px solid var(--soft);padding:.6rem;border-radius:.6rem}.fall{position:fixed;top:-2rem;font-size:2rem;animation:f 4s linear forwards;pointer-events:none}@keyframes f{to{transform:translateY(110vh) rotate(360deg)}}
+dialog input[type=radio]{width:auto}.mode{border:0;padding:0}.mode label{display:inline-block;margin-right:1rem}
+.prow{border:1px solid var(--soft);border-radius:.6rem;margin:.5rem 0;padding:.5rem}.prow .row{margin:.3rem 0}.prow .row>*{flex:1 1 8rem;width:auto}
 </style></head><body>
 <div id="bar"><button id="smaller" aria-label="Diminuer la taille du texte">A−</button><button id="bigger" aria-label="Augmenter la taille du texte">A+</button></div>
 <details id="plans"><summary id="planname"></summary><div id="planlist"></div></details>
@@ -32,7 +34,12 @@ div.result{border:1px solid var(--soft);padding:.6rem;border-radius:.6rem}.fall{
 <p class="row"><select id="ft"><option value="">Tous les types</option></select><input id="fc" placeholder="Pays" size="8"><input id="fv" placeholder="Ville" size="8"></p>
 <p id="cmsg" aria-live="polite"></p><div id="clist"></div><div id="cdet" hidden></div></details>
 <dialog id="adlg"><h2>Créer mon compte</h2><label>Nom d’utilisateur (3 à 20 caractères)<input id="au" maxlength="20"></label><label>Pays<input id="ac" maxlength="40"></label><label>Ville<input id="av" maxlength="40"></label><label>Téléphone (facultatif, jamais montré aux autres)<input id="ap" type="tel" maxlength="20"></label><p><small>Votre compte est supprimé automatiquement dès que vous n’avez plus aucun challenge en cours.</small></p><p id="ae"></p><p class="row"><button id="ano">Annuler</button><button id="ayes">Créer mon compte</button></p></dialog>
-<dialog id="cdlg"><h2>Nouveau challenge</h2><label>Type<select id="cy"></select></label><label>Intitulé<input id="ct" maxlength="80"></label><label id="cbl" hidden>Livre<select id="cb"></select></label><label>Nombre de lectures<input id="cn" type="number" min="1" max="10" value="1"></label><label>Début<input id="cs" type="date"></label><label>Fin<input id="ce" type="date"></label><p><small>Trois challenges maximum par compte, 400 jours au plus. Un challenge est supprimé le lendemain de sa date de fin.</small></p><p id="cerr"></p><p class="row"><button id="cno">Annuler</button><button id="cyes">Créer</button></p></dialog>
+<dialog id="cdlg"><h2>Nouveau challenge</h2>
+<fieldset class="mode"><label><input type="radio" name="cm" value="liste"> Choisir dans la liste</label><label><input type="radio" name="cm" value="perso"> Saisir un intitulé</label></fieldset>
+<div id="cl" hidden><label>Challenge<select id="cy"></select></label></div>
+<div id="cp" hidden><label>Intitulé<input id="ct" maxlength="80"></label><div id="crows"></div><button type="button" id="cadd">Ajouter un livre</button></div>
+<div id="cc" hidden><label>Début<input id="cs" type="date"></label><label>Fin<input id="ce" type="date"></label><p id="cdays"></p><label>Nombre de lectures (1 minimum)<input id="cn" type="number" min="1" max="10" value="1"></label></div>
+<p id="cerr"></p><p class="row"><button id="cno">Annuler</button><button id="cyes" disabled>Créer</button></p></dialog>
 <details id="search"><summary>Rechercher dans la Bible</summary>
 <p class="row"><select id="book" aria-label="Livre"></select><select id="chap" aria-label="Chapitre"></select><input id="verse" type="number" min="1" placeholder="Verset" aria-label="Verset" size="5"><button id="openref">Ouvrir</button></p>
 <p class="row"><input id="q" type="search" placeholder="Mot ou phrase" aria-label="Mot ou phrase"><select id="scope" aria-label="Où chercher"><option value="">Toute la Bible</option></select><button id="find">Chercher</button></p>
@@ -94,8 +101,8 @@ async function show(list,target){
   const r=await fetch(url(x));if(!r.ok)throw 0;const j=await r.json();
   const h=document.createElement('h2');h.textContent=x.n+' '+x.c;out.append(h);let p;
   for(const v of j.chapter.content){
-   if(v.type==='heading'){if(x.a)continue;const t=document.createElement('h3');t.textContent=verseText(v);out.append(t);p=null}
-   else if(v.type==='verse'){if(x.a&&(v.number<x.a||v.number>x.b))continue;if(!p){p=document.createElement('p');out.append(p)}const w=document.createElement('span'),n=document.createElement('sup');n.textContent=v.number;w.append(n,verseText(v)+' ');if(v.number===target)w.className='hit';p.append(w)}
+   if(v.type==='heading'){if(x.a||x.b)continue;const t=document.createElement('h3');t.textContent=verseText(v);out.append(t);p=null}
+   else if(v.type==='verse'){if((x.a&&v.number<x.a)||(x.b&&v.number>x.b))continue;if(!p){p=document.createElement('p');out.append(p)}const w=document.createElement('span'),n=document.createElement('sup');n.textContent=v.number;w.append(n,verseText(v)+' ');if(v.number===target)w.className='hit';p.append(w)}
   }
  }if(mine===token){box.replaceChildren(out);box.querySelector('.hit')?.scrollIntoView({block:'center'})}}
  catch{if(mine===token)box.textContent='Texte indisponible. Connectez-vous à Internet puis réessayez.'}
@@ -145,10 +152,10 @@ function choose(id){
 $('dno').onclick=()=>$('dlg').close();
 $('dyes').onclick=()=>{$('dlg').close();if(ACT)return ACT();if(pending!==S.plan)choose(pending);$('plans').open=false};
 let ACT,ACTA;
-const CT={nt:{n:'Lecture du Nouveau Testament',d:15,c:1},jean:{n:'Lecture de Jean',d:3,c:2},cor:{n:'Lecture de 1 et 2 Corinthiens',d:3,c:1},livre:{n:'Lecture d’un livre au choix',d:3,c:2},libre:{n:'Challenge libre',d:7,c:1}};
-const SC={nt:NT,jean:['JHN'],cor:['1CO','2CO']};
-for(const k in CT){$('ft').add(new Option(CT[k].n,k));$('cy').add(new Option(CT[k].n,k))}
-for(const id of CANON)$('cb').add(new Option(BOOK[id].n,id));
+const CT={nt:{n:'Lecture du Nouveau Testament',d:15,c:1},jean:{n:'Lecture de Jean',d:3,c:2},cor:{n:'Lecture de 1 et 2 Corinthiens',d:3,c:1},perso:{n:'Intitulé personnalisé',d:7,c:1},livre:{n:'Lecture d’un livre au choix',d:3,c:2},libre:{n:'Challenge libre',d:7,c:1}};
+const SC={nt:NT,jean:['JHN'],cor:['1CO','2CO']},DEF=['nt','jean','cor'];
+for(const k of [...DEF,'perso'])$('ft').add(new Option(CT[k].n,k));
+for(const k of DEF)$('cy').add(new Option(CT[k].n,k));
 const SRV=location.protocol==='file:'?'Ouvrez l’application depuis son adresse en ligne et non en double-cliquant sur index.html.':'Le serveur du Challenge est injoignable. Vérifiez votre connexion Internet.';
 const api=async(m,u,b)=>{let r;try{r=await fetch(u,{method:m,headers:{'content-type':'application/json','x-token':S.acct?.token||''},body:b&&JSON.stringify(b)})}catch{throw new Error(SRV)}
  const j=await r.json().catch(()=>null);if(!j)throw new Error(SRV);if(!r.ok){const e=new Error(j.error||'Erreur');e.status=r.status;if(r.status===401&&S.acct){delete S.acct;save();cwho()}throw e}return j};
@@ -170,26 +177,56 @@ async function clist(){
 $('ft').onchange=$('fc').oninput=$('fv').oninput=clist;$('chal').ontoggle=()=>{if($('chal').open)clist()};
 const lost=e=>{if(e.status!==404)return false;$('cdet').hidden=true;$('clist').hidden=false;clist().then(()=>msg('Ce challenge est terminé ou n’existe plus.'));return true};
 async function join(id){try{await api('POST',`/api/challenges/${id}/join`);cdet(id)}catch(e){if(e.status===401)needAccount(()=>join(id));else lost(e)||msg(e.message)}}
-function steps(c){const n=parse(c.end)-parse(c.start)+1,ids=c.type==='livre'?[c.book]:SC[c.type];if(!ids)return Array(n).fill([]);
- const l=ALL.filter(x=>ids.includes(x.id)),r=Array.from({length:c.cycles},()=>l).flat();return Array.from({length:n},(_,i)=>r.slice(R(i*r.length/n),R((i+1)*r.length/n)))}
+function units(c){
+ if(c.type==='perso')return c.book.split(';').flatMap(x=>{const m=x.match(/^([1-3A-Z]{3}) (\d+)(?::(\d+))?-(\d+)(?::(\d+))?$/);if(!m||!BOOK[m[1]])return[];
+  const out=[];for(let k=+m[2];k<=+m[4];k++)out.push({id:m[1],n:BOOK[m[1]].n,c:k,a:k===+m[2]&&m[3]?+m[3]:0,b:k===+m[4]&&m[5]?+m[5]:0});return out});
+ const ids=c.type==='livre'?[c.book]:SC[c.type];return ids?ALL.filter(x=>ids.includes(x.id)):[]}
+function steps(c){const n=parse(c.end)-parse(c.start)+1,l=units(c);if(!l.length)return Array(n).fill([]);
+ const r=Array.from({length:c.cycles},()=>l).flat();return Array.from({length:n},(_,i)=>r.slice(R(i*r.length/n),R((i+1)*r.length/n)))}
+function plabel(l){const runs=[];for(const x of l){const t=runs[runs.length-1];if(t&&t.n===x.n&&t.e.c+1===x.c&&!t.e.b&&!x.a)t.e=x;else runs.push({n:x.n,s:x,e:x})}
+ return runs.map(r=>{const s=r.s,e=r.e;return s.c===e.c?r.n+' '+s.c+((s.a||e.b)?':'+(s.a||1)+'–'+(e.b||'fin'):''):r.n+' '+s.c+(s.a?':'+s.a:'')+'–'+e.c+(e.b?':'+e.b:'')}).join(', ')}
 async function cdet(id){
  try{const c=await api('GET','/api/challenges/'+id),me=c.people.find(p=>p.me),st=steps(c),t=today()-parse(c.start),box=$('cdet');
-  const kids=[el('h3',c.title),el('p',`${c.city}, ${c.country} · ${fmt(parse(c.start))} → ${fmt(parse(c.end))} · ${c.total} étape(s), une par jour`)];
-  if(me){const k=me.done;kids.push(el('p',k>=c.total?'Terminé, félicitations !':`Ma prochaine étape (jour ${k+1}) : ${label(st[k])||'lecture libre'}`));
+  const kids=[el('h3',c.title),el('p',`${c.city}, ${c.country} · ${fmt(parse(c.start))} → ${fmt(parse(c.end))} · ${c.total} étape(s), une par jour`)];if(c.type==='perso')kids.push(el('p','Passages : '+plabel(units(c))));
+  if(me){const k=me.done;kids.push(el('p',k>=c.total?'Terminé, félicitations !':`Ma prochaine étape (jour ${k+1}) : ${plabel(st[k])||'lecture libre'}`));
    if(k<c.total&&st[k].length){const l=el('button','Lire');l.onclick=()=>{mode(false);$('chal').open=false;show(st[k])};kids.push(l,' ')}
    const a=el('button','Atteint');a.disabled=k>=c.total||k>t;a.onclick=async()=>{try{const r=await api('POST',`/api/challenges/${id}/step`);if(r.done>=r.total)party();cdet(id)}catch(e){lost(e)||msg(e.message)}};kids.push(a)}
   else{const a=el('button','Adhérer');a.onclick=()=>needAccount(()=>join(id));kids.push(a)}
-  kids.push(el('h4','Participants'),...c.people.map(p=>el('p',`${p.me?'👉 ':''}${p.username} (${p.city}, ${p.country}) : ${p.done}/${c.total}, ${Math.round(100*p.done/c.total)} % ${p.done>=c.total?'🌸⭐':'⭐'.repeat(Math.min(p.done,5))}`)));
+  kids.push(el('h4','Participants'),...c.people.map(p=>el('p',`${p.me?'👉 ':''}${p.username} (${p.city}, ${p.country}) : ${p.done}/${c.total}, ${Math.round(100*p.done/c.total)} % ${p.done>=c.total?'🌸⭐ Terminé':'⭐'.repeat(Math.min(p.done,5))}`)));
   const back=el('button','Retour à la liste');back.onclick=()=>{box.hidden=true;$('clist').hidden=false;clist()};kids.push(back);
   box.replaceChildren(...kids);box.hidden=false;$('clist').hidden=true;msg('');
  }catch(e){lost(e)||msg(e.message)}
 }
 function party(){for(let i=0;i<40;i++){const e=el('span',['🌸','⭐','🌼','✨'][i%4]);e.className='fall';e.style.left=Math.random()*95+'vw';e.style.animationDelay=Math.random()*2+'s';document.body.append(e);setTimeout(()=>e.remove(),7000)}}
-function fill(){const k=$('cy').value,d=CT[k],s=$('cs').value||iso(today());$('ct').value=k==='livre'?'Lecture de '+BOOK[$('cb').value].n:d.n;$('cn').value=d.c;$('cbl').hidden=k!=='livre';$('cs').value=s;$('ce').value=iso(parse(s)+d.d-1)}
-$('cy').onchange=fill;$('cb').onchange=()=>{if($('cy').value==='livre')$('ct').value='Lecture de '+BOOK[$('cb').value].n};$('cs').onchange=()=>{if($('cs').value)$('ce').value=iso(parse($('cs').value)+CT[$('cy').value].d-1)};
-$('ccreate').onclick=()=>needAccount(()=>{$('cy').value='nt';fill();$('cerr').textContent='';$('cdlg').showModal()});
+const num=v=>/^\d+$/.test(String(v).trim())?+v:0,chk=()=>document.querySelector('input[name=cm]:checked')?.value;
+function rowAdd(){
+ const f=document.createElement('fieldset'),bk=document.createElement('select'),c1=document.createElement('select'),c2=document.createElement('select'),v1=document.createElement('input'),v2=document.createElement('input'),rm=el('button','Retirer ce livre');
+ f.className='prow';for(const id of CANON)bk.add(new Option(BOOK[id].n,id));
+ for(const v of[v1,v2]){v.type='number';v.min=1;v.placeholder='Verset (facultatif)'}
+ const fc=()=>{const mx=BOOK[bk.value].max;for(const x of[c1,c2])x.replaceChildren(...Array.from({length:mx},(_,i)=>new Option('Chapitre '+(i+1),i+1)));c2.value=mx};
+ bk.onchange=fc;fc();rm.onclick=()=>f.remove();
+ const p1=el('p','De'),p2=el('p','À');p1.className=p2.className='row';p1.append(c1,v1);p2.append(c2,v2);f.append(el('b','Livre'),bk,p1,p2,rm);
+ f.read=()=>({id:bk.value,c1:+c1.value,v1:num(v1.value),c2:+c2.value,v2:num(v2.value),bad:(v1.value&&!num(v1.value))||(v2.value&&!num(v2.value))});$('crows').append(f)}
+const dayinfo=()=>{const a=$('cs').value,e=$('ce').value;$('cdays').textContent=a&&e&&e>=a?`Durée : ${parse(e)-parse(a)+1} jour(s)`:''};
+function mode2(){const m=chk();$('cl').hidden=m!=='liste';$('cp').hidden=m!=='perso';$('cc').hidden=!m;$('cyes').disabled=!m;$('cerr').textContent='';
+ const a=$('cs').value||iso(today());$('cs').value=a;
+ if(m==='liste'){const d=CT[$('cy').value];$('cn').value=d.c;$('ce').value=iso(parse(a)+d.d-1)}
+ if(m==='perso'){if(!$('crows').children.length)rowAdd();$('cn').value=1;$('ce').value=iso(parse(a)+CT.perso.d-1)}dayinfo()}
+document.querySelectorAll('input[name=cm]').forEach(r=>r.onchange=mode2);$('cy').onchange=mode2;$('cadd').onclick=rowAdd;
+$('cs').onchange=()=>{const a=$('cs').value;if(!a)return;const d=chk()==='liste'?CT[$('cy').value].d:CT.perso.d;$('ce').value=iso(parse(a)+d-1);dayinfo()};$('ce').onchange=dayinfo;
+$('ccreate').onclick=()=>needAccount(()=>{document.querySelectorAll('input[name=cm]').forEach(r=>r.checked=false);$('crows').replaceChildren();$('ct').value='';$('cs').value=iso(today());$('ce').value='';$('cn').value=1;mode2();$('cdlg').showModal()});
 $('cno').onclick=()=>$('cdlg').close();
-$('cyes').onclick=async()=>{try{const c=await api('POST','/api/challenges',{type:$('cy').value,title:$('ct').value,book:$('cb').value,cycles:$('cn').value,start:$('cs').value,end:$('ce').value});$('cdlg').close();$('chal').open=true;cdet(c.id)}catch(e){if(e.status===401){$('cdlg').close();needAccount(()=>$('cdlg').showModal())}else $('cerr').textContent=e.message}};
+$('cyes').onclick=async()=>{
+ const err=t=>{$('cerr').textContent=t},m=chk();let type,title,passages='';
+ const cycles=num($('cn').value);if(cycles<1||cycles>10)return err('Le nombre de lectures doit être compris entre 1 et 10.');
+ const a=$('cs').value,e=$('ce').value;if(!a||!e)return err('Choisissez la date de début et la date de fin.');if(e<a)return err('La date de fin ne peut pas précéder la date de début.');
+ if(m==='liste'){type=$('cy').value;title=CT[type].n}
+ else if(m==='perso'){type='perso';title=$('ct').value.trim();if(!title)return err('Saisissez un intitulé.');
+  const rows=[...$('crows').children].map(f=>f.read());if(!rows.length)return err('Ajoutez au moins un livre.');
+  for(const r of rows){if(r.bad)return err('Le verset doit être un nombre entier positif.');if(r.c1>r.c2||(r.c1===r.c2&&r.v1&&r.v2&&r.v1>r.v2))return err('« '+BOOK[r.id].n+' » : la fin doit suivre le début.')}
+  passages=rows.map(r=>`${r.id} ${r.c1}${r.v1?':'+r.v1:''}-${r.c2}${r.v2?':'+r.v2:''}`).join(';')}
+ else return err('Choisissez une option.');
+ try{const c=await api('POST','/api/challenges',{type,title,passages,cycles,start:a,end:e});$('cdlg').close();$('chal').open=true;cdet(c.id)}catch(x){err(x.message)}};
 cwho();plansUI();if(FIRST)$('plans').open=true;
 go(sel);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{for(const x of PLAN.slice(sel,sel+7).flat())await fetch(url(x))}).catch(()=>{});

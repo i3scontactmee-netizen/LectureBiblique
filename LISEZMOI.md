@@ -12,5 +12,7 @@ Le fichier `server.js` (ancienne version Node.js) n'est plus utile : il peut êt
 
 ## Règles du Challenge
 - Compte sans mot de passe, lié à l'appareil. Le téléphone n'est jamais montré aux autres.
+- Création : un compte (une seule fois), puis soit un challenge de la liste, soit un intitulé avec un ou plusieurs livres (chapitres et versets de… à…, chapitre entier si aucun verset). Début, fin et nombre de lectures (1 minimum) sont pris en compte dans le calcul des étapes. Les passages d'un intitulé sont enregistrés dans la colonne `book` : aucune modification de la base D1 n'est nécessaire.
+- Un seul compte : refusé si le navigateur a déjà un compte valide (cookie) ou si le numéro de téléphone est déjà utilisé. Ce n'est pas une garantie absolue (navigation privée, autre téléphone, numéro non renseigné). Seule une vérification par SMS la rendrait stricte.
 - Une étape = un jour. « Atteint » n'est possible que pour les jours déjà commencés.
 - Un challenge terminé n'apparaît plus dès le lendemain de sa date de fin. Une tâche automatique (cron, toutes les heures, définie dans `wrangler.jsonc`) le supprime ensuite, puis supprime les comptes qui n'ont plus aucun challenge. Après un déploiement, la planification est visible dans le Worker, onglet Déclencheurs (Triggers).
