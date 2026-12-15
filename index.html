@@ -27,12 +27,12 @@ div.result{border:1px solid var(--soft);padding:.6rem;border-radius:.6rem}.fall{
 <div id="bar"><button id="smaller" aria-label="Diminuer la taille du texte">A−</button><button id="bigger" aria-label="Augmenter la taille du texte">A+</button></div>
 <details id="plans"><summary id="planname"></summary><div id="planlist"></div></details>
 <dialog id="dlg"><h2 id="dt"></h2><p id="dx"></p><p id="de"></p><p class="row"><button id="dno">Annuler</button><button id="dyes"></button></p></dialog>
-<details id="chal"><summary>Chalenge</summary>
-<p class="row"><button id="ccreate">Créer un chalenge</button><button id="cout" hidden></button></p>
+<details id="chal"><summary>Challenge</summary>
+<p class="row"><button id="ccreate">Créer un nouveau challenge</button><button id="cout" hidden></button></p>
 <p class="row"><select id="ft"><option value="">Tous les types</option></select><input id="fc" placeholder="Pays" size="8"><input id="fv" placeholder="Ville" size="8"></p>
 <p id="cmsg" aria-live="polite"></p><div id="clist"></div><div id="cdet" hidden></div></details>
-<dialog id="adlg"><h2>Créer mon compte</h2><label>Nom d’utilisateur (3 à 20 caractères)<input id="au" maxlength="20"></label><label>Pays<input id="ac" maxlength="40"></label><label>Ville<input id="av" maxlength="40"></label><label>Téléphone (facultatif, jamais montré aux autres)<input id="ap" type="tel" maxlength="20"></label><p><small>Votre compte est supprimé automatiquement dès que vous n’avez plus aucun chalenge en cours.</small></p><p id="ae"></p><p class="row"><button id="ano">Annuler</button><button id="ayes">Créer mon compte</button></p></dialog>
-<dialog id="cdlg"><h2>Nouveau chalenge</h2><label>Type<select id="cy"></select></label><label>Intitulé<input id="ct" maxlength="80"></label><label id="cbl" hidden>Livre<select id="cb"></select></label><label>Nombre de lectures<input id="cn" type="number" min="1" max="10" value="1"></label><label>Début<input id="cs" type="date"></label><label>Fin<input id="ce" type="date"></label><p><small>Trois chalenges maximum par compte, 400 jours au plus. Un chalenge est supprimé le lendemain de sa date de fin.</small></p><p id="cerr"></p><p class="row"><button id="cno">Annuler</button><button id="cyes">Créer</button></p></dialog>
+<dialog id="adlg"><h2>Créer mon compte</h2><label>Nom d’utilisateur (3 à 20 caractères)<input id="au" maxlength="20"></label><label>Pays<input id="ac" maxlength="40"></label><label>Ville<input id="av" maxlength="40"></label><label>Téléphone (facultatif, jamais montré aux autres)<input id="ap" type="tel" maxlength="20"></label><p><small>Votre compte est supprimé automatiquement dès que vous n’avez plus aucun challenge en cours.</small></p><p id="ae"></p><p class="row"><button id="ano">Annuler</button><button id="ayes">Créer mon compte</button></p></dialog>
+<dialog id="cdlg"><h2>Nouveau challenge</h2><label>Type<select id="cy"></select></label><label>Intitulé<input id="ct" maxlength="80"></label><label id="cbl" hidden>Livre<select id="cb"></select></label><label>Nombre de lectures<input id="cn" type="number" min="1" max="10" value="1"></label><label>Début<input id="cs" type="date"></label><label>Fin<input id="ce" type="date"></label><p><small>Trois challenges maximum par compte, 400 jours au plus. Un challenge est supprimé le lendemain de sa date de fin.</small></p><p id="cerr"></p><p class="row"><button id="cno">Annuler</button><button id="cyes">Créer</button></p></dialog>
 <details id="search"><summary>Rechercher dans la Bible</summary>
 <p class="row"><select id="book" aria-label="Livre"></select><select id="chap" aria-label="Chapitre"></select><input id="verse" type="number" min="1" placeholder="Verset" aria-label="Verset" size="5"><button id="openref">Ouvrir</button></p>
 <p class="row"><input id="q" type="search" placeholder="Mot ou phrase" aria-label="Mot ou phrase"><select id="scope" aria-label="Où chercher"><option value="">Toute la Bible</option></select><button id="find">Chercher</button></p>
@@ -145,12 +145,13 @@ function choose(id){
 $('dno').onclick=()=>$('dlg').close();
 $('dyes').onclick=()=>{$('dlg').close();if(ACT)return ACT();if(pending!==S.plan)choose(pending);$('plans').open=false};
 let ACT,ACTA;
-const CT={nt:{n:'Lecture du Nouveau Testament',d:15,c:1},jean:{n:'Lecture de Jean',d:3,c:2},cor:{n:'Lecture de 1 et 2 Corinthiens',d:3,c:1},livre:{n:'Lecture d’un livre au choix',d:3,c:2},libre:{n:'Chalenge libre',d:7,c:1}};
+const CT={nt:{n:'Lecture du Nouveau Testament',d:15,c:1},jean:{n:'Lecture de Jean',d:3,c:2},cor:{n:'Lecture de 1 et 2 Corinthiens',d:3,c:1},livre:{n:'Lecture d’un livre au choix',d:3,c:2},libre:{n:'Challenge libre',d:7,c:1}};
 const SC={nt:NT,jean:['JHN'],cor:['1CO','2CO']};
 for(const k in CT){$('ft').add(new Option(CT[k].n,k));$('cy').add(new Option(CT[k].n,k))}
 for(const id of CANON)$('cb').add(new Option(BOOK[id].n,id));
-const api=async(m,u,b)=>{let r;try{r=await fetch(u,{method:m,headers:{'content-type':'application/json','x-token':S.acct?.token||''},body:b&&JSON.stringify(b)})}catch{throw new Error('Serveur injoignable : le Chalenge nécessite une connexion.')}
- const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'Erreur');e.status=r.status;if(r.status===401&&S.acct){delete S.acct;save();cwho()}throw e}return j};
+const SRV=location.protocol==='file:'?'Ouvrez l’application depuis son adresse en ligne et non en double-cliquant sur index.html.':'Le serveur du Challenge est injoignable. Vérifiez votre connexion Internet.';
+const api=async(m,u,b)=>{let r;try{r=await fetch(u,{method:m,headers:{'content-type':'application/json','x-token':S.acct?.token||''},body:b&&JSON.stringify(b)})}catch{throw new Error(SRV)}
+ const j=await r.json().catch(()=>null);if(!j)throw new Error(SRV);if(!r.ok){const e=new Error(j.error||'Erreur');e.status=r.status;if(r.status===401&&S.acct){delete S.acct;save();cwho()}throw e}return j};
 const msg=t=>$('cmsg').textContent=t||'';
 const cwho=()=>{$('cout').hidden=!S.acct;$('cout').textContent='Supprimer mon compte ('+(S.acct?.username||'')+')'};
 const el=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;return e};
@@ -160,14 +161,14 @@ $('ayes').onclick=async()=>{try{const r=await api('POST','/api/accounts',{userna
 $('cout').onclick=async()=>{if(!confirm('Supprimer votre compte et vos participations ?'))return;try{await api('POST','/api/delete-me')}catch{}delete S.acct;save();cwho();$('cdet').hidden=true;$('clist').hidden=false;clist()};
 async function clist(){
  const q=new URLSearchParams({type:$('ft').value,country:$('fc').value.trim(),city:$('fv').value.trim()});
- try{const L=await api('GET','/api/challenges?'+q);msg(L.length?'':'Aucun chalenge en cours pour ces critères.');
+ try{const L=await api('GET','/api/challenges?'+q);msg(L.length?'':'Aucun challenge en cours pour ces critères.');
   $('clist').replaceChildren(...L.map(c=>{const d=document.createElement('div'),st=parse(c.start);d.className='result';
    d.append(el('b',c.title),` · ${CT[c.type].n} · ${c.city}, ${c.country} · ${c.n} participant(s) · ${fmt(st)} → ${fmt(parse(c.end))}${today()<st?' (pas encore commencé)':''} `);
    const v=el('button','Voir'),a=el('button','Adhérer');v.onclick=()=>cdet(c.id);a.onclick=()=>needAccount(()=>join(c.id));d.append(v,' ',a);return d}))}
  catch(e){msg(e.message);$('clist').replaceChildren()}
 }
 $('ft').onchange=$('fc').oninput=$('fv').oninput=clist;$('chal').ontoggle=()=>{if($('chal').open)clist()};
-const lost=e=>{if(e.status!==404)return false;$('cdet').hidden=true;$('clist').hidden=false;clist().then(()=>msg('Ce chalenge est terminé ou n’existe plus.'));return true};
+const lost=e=>{if(e.status!==404)return false;$('cdet').hidden=true;$('clist').hidden=false;clist().then(()=>msg('Ce challenge est terminé ou n’existe plus.'));return true};
 async function join(id){try{await api('POST',`/api/challenges/${id}/join`);cdet(id)}catch(e){if(e.status===401)needAccount(()=>join(id));else lost(e)||msg(e.message)}}
 function steps(c){const n=parse(c.end)-parse(c.start)+1,ids=c.type==='livre'?[c.book]:SC[c.type];if(!ids)return Array(n).fill([]);
  const l=ALL.filter(x=>ids.includes(x.id)),r=Array.from({length:c.cycles},()=>l).flat();return Array.from({length:n},(_,i)=>r.slice(R(i*r.length/n),R((i+1)*r.length/n)))}

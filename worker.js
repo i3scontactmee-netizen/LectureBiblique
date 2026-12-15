@@ -17,10 +17,12 @@ function randomHex(bytes) {
 }
 
 async function purge(db, t) {
-  await db.prepare('DELETE FROM members WHERE challenge_id IN (SELECT id FROM challenges WHERE end < ?)').bind(t).run();
-  await db.prepare('DELETE FROM challenges WHERE end < ?').bind(t).run();
   const limit = Date.now() - 864e5;
-  await db.prepare('DELETE FROM accounts WHERE id NOT IN (SELECT DISTINCT account_id FROM members) AND (joined = 1 OR created < ?)').bind(limit).run();
+  await db.batch([
+    db.prepare('DELETE FROM members WHERE challenge_id IN (SELECT id FROM challenges WHERE end < ?)').bind(t),
+    db.prepare('DELETE FROM challenges WHERE end < ?').bind(t),
+    db.prepare('DELETE FROM accounts WHERE id NOT IN (SELECT DISTINCT account_id FROM members) AND (joined = 1 OR created < ?)').bind(limit)
+  ]);
 }
 
 export default {
@@ -43,7 +45,6 @@ export default {
     try {
       if (!db) throw new E(500, 'Base de données D1 non liée (variable DB manquante)');
       const t = today(tz);
-      await purge(db, t);
 
       const get = request.method === 'GET';
       const post = request.method === 'POST';
@@ -64,7 +65,7 @@ export default {
       const auth = () => { if (!me) throw new E(401, 'Compte requis ou expiré'); return me; };
       const total = c => dn(c.end) - dn(c.start) + 1;
 
-      // 1. Liste des chalenges
+      // 1. Liste des challenges
       if (get && p === '/api/challenges') {
         const q = u.searchParams;
         const type = q.get('type') || '';
@@ -73,8 +74,8 @@ export default {
         const { results } = await db.prepare(`
           SELECT c.*, COUNT(m.account_id) as n
           FROM challenges c LEFT JOIN members m ON c.id = m.challenge_id
-          GROUP BY c.id ORDER BY c.start ASC
-        `).all();
+          WHERE c.end >= ? GROUP BY c.id ORDER BY c.start ASC
+        `).bind(t).all();
         return resJson(200, results
           .filter(c => (!type || c.type === type) && (!country || c.country.toLowerCase().includes(country)) && (!city || c.city.toLowerCase().includes(city)))
           .map(c => ({ id: c.id, type: c.type, title: c.title, book: c.book, cycles: c.cycles, start: c.start, end: c.end, country: c.country, city: c.city, n: c.n, total: total(c) }))
@@ -96,7 +97,7 @@ export default {
         return resJson(200, { token, username: name });
       }
 
-      // 3. Création de chalenge
+      // 3. Création de challenge
       if (post && p === '/api/challenges') {
         const a = auth();
         const type = ['nt', 'jean', 'cor', 'livre', 'libre'].includes(b.type) ? b.type : '';
@@ -107,7 +108,7 @@ export default {
         if (b.end < t) throw new E(400, 'La date de fin est déjà passée');
         if (type === 'livre' && !/^[1-3A-Z]{3}$/.test(book)) throw new E(400, 'Livre invalide');
         const myCount = await db.prepare('SELECT COUNT(*) as c FROM challenges WHERE by_id = ?').bind(a.id).first('c');
-        if (myCount >= 3) throw new E(400, 'Trois chalenges maximum par compte');
+        if (myCount >= 3) throw new E(400, 'Trois challenges maximum par compte');
         const id = crypto.randomUUID().slice(0, 8);
         const bk = type === 'livre' ? book : '';
         await db.batch([
@@ -120,11 +121,11 @@ export default {
         return resJson(200, { ...c, n: 1, total: total(c) });
       }
 
-      // 4. Détail d'un chalenge
+      // 4. Détail d'un challenge
       let m;
       if (get && (m = p.match(/^\/api\/challenges\/([\w-]+)$/))) {
-        const c = await db.prepare('SELECT * FROM challenges WHERE id = ?').bind(m[1]).first();
-        if (!c) throw new E(404, 'Chalenge introuvable');
+        const c = await db.prepare('SELECT * FROM challenges WHERE id = ? AND end >= ?').bind(m[1], t).first();
+        if (!c) throw new E(404, 'Challenge introuvable');
         const { results } = await db.prepare(`
           SELECT a.id, a.name, a.country, a.city, m.done
           FROM members m JOIN accounts a ON m.account_id = a.id
@@ -140,8 +141,8 @@ export default {
       // 5. Adhérer ou valider une étape
       if (post && (m = p.match(/^\/api\/challenges\/([\w-]+)\/(join|step)$/))) {
         const a = auth();
-        const c = await db.prepare('SELECT * FROM challenges WHERE id = ?').bind(m[1]).first();
-        if (!c) throw new E(404, 'Chalenge introuvable');
+        const c = await db.prepare('SELECT * FROM challenges WHERE id = ? AND end >= ?').bind(m[1], t).first();
+        if (!c) throw new E(404, 'Challenge introuvable');
         if (m[2] === 'join') {
           await db.batch([
             db.prepare('INSERT OR IGNORE INTO members (challenge_id, account_id, done) VALUES (?, ?, 0)').bind(c.id, a.id),
@@ -150,7 +151,7 @@ export default {
           return resJson(200, { ok: 1 });
         }
         const mem = await db.prepare('SELECT done FROM members WHERE challenge_id = ? AND account_id = ?').bind(c.id, a.id).first();
-        if (!mem) throw new E(403, 'Adhérez d’abord au chalenge');
+        if (!mem) throw new E(403, 'Adhérez d’abord au challenge');
         const tot = total(c), open = Math.min(tot, dn(t) - dn(c.start) + 1);
         if (mem.done >= open) throw new E(400, mem.done >= tot ? 'Déjà terminé' : 'La prochaine étape n’est pas encore ouverte');
         const nextDone = mem.done + 1;
@@ -173,5 +174,10 @@ export default {
     } catch (e) {
       return resJson(e.c || 500, { error: e.c ? e.message : 'Erreur serveur' });
     }
+  },
+
+  // Tâche automatique (toutes les heures) : supprime les challenges terminés, puis les comptes sans challenge.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(purge(env.DB, today(+(env.TZ_HOURS ?? 1))));
   }
 };

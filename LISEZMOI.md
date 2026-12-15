@@ -1,9 +1,16 @@
-# Ma lecture du jour (avec Chalenge)
-Le Chalenge partage des données entre utilisateurs : il faut donc un petit serveur **Node.js 18 ou plus** (aucune dépendance à installer).
-## Lancer
-`node server.js` puis ouvrir http://localhost:3000 (variables facultatives : `PORT`, `DATA_FILE`, `TZ_HOURS` = décalage horaire, 1 par défaut).
-## Mettre en ligne
-Hébergement qui exécute Node.js, en HTTPS (VPS, Render, Railway…). Placer `DATA_FILE` sur un **disque persistant**, sinon les chalenges sont perdus à chaque redémarrage.
-## Règles du Chalenge
-- Compte sans mot de passe : il est lié à l'appareil. Le téléphone n'est jamais montré aux autres.
-- Un chalenge est supprimé le lendemain de sa date de fin, puis les comptes qui n'ont plus aucun chalenge.
+# Ma lecture du jour, avec Challenge (Cloudflare)
+
+Structure à plat, comme votre version qui fonctionne :
+- `index.html`, `sw.js`, `manifest.json`, `icon-*.png` : l'application (fichiers publics)
+- `worker.js` : le serveur du Challenge (Cloudflare Worker + base D1 `DB`)
+- `wrangler.jsonc` : configuration (inchangée)
+- `.assetsignore` : liste des fichiers qui ne doivent **pas** être publiés comme pages du site (code du Worker, configuration, etc.)
+
+## Mettre à jour le site
+Remplacer les fichiers dans le dépôt GitHub (ou le dossier), puis redéployer : `npx wrangler deploy` ou, si le dépôt est relié à Cloudflare, il suffit de valider (commit) les changements.
+Le fichier `server.js` (ancienne version Node.js) n'est plus utile : il peut être supprimé.
+
+## Règles du Challenge
+- Compte sans mot de passe, lié à l'appareil. Le téléphone n'est jamais montré aux autres.
+- Une étape = un jour. « Atteint » n'est possible que pour les jours déjà commencés.
+- Un challenge terminé n'apparaît plus dès le lendemain de sa date de fin. Une tâche automatique (cron, toutes les heures, définie dans `wrangler.jsonc`) le supprime ensuite, puis supprime les comptes qui n'ont plus aucun challenge. Après un déploiement, la planification est visible dans le Worker, onglet Déclencheurs (Triggers).

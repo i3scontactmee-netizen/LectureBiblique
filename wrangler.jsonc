@@ -12,5 +12,8 @@
       "database_name": "bible-chalenge",
       "database_id": "021eb305-9bdc-429f-8e72-bcbaf3aff85d"
     }
-  ]
+  ],
+  "triggers": {
+    "crons": ["0 * * * *"]
+  }
 }

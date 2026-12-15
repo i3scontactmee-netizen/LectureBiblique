@@ -1,12 +1,8 @@
 {
   "name": "ma-lecture-du-jour",
-  "version": "1.0.0",
-  "description": "Application de lecture biblique avec chalenge",
-  "main": "server.js",
+  "private": true,
   "scripts": {
-    "start": "node server.js"
-  },
-  "engines": {
-    "node": ">=18.0.0"
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy"
   }
 }
