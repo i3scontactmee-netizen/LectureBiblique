@@ -10,6 +10,11 @@ Structure à plat, comme votre version qui fonctionne :
 Remplacer les fichiers dans le dépôt GitHub (ou le dossier), puis redéployer : `npx wrangler deploy` ou, si le dépôt est relié à Cloudflare, il suffit de valider (commit) les changements.
 Le fichier `server.js` (ancienne version Node.js) n'est plus utile : il peut être supprimé.
 
+## Méditation 2027
+- `meditation-2027.js` contient les 365 passages (livres en codes), le thème de chaque mois et de chaque semaine. Pour modifier un passage, changer le code et la référence dans ce fichier.
+- Quatre méthodes au choix : Structurée (Lire, Observer, Prier, Appliquer), Par questions (S.P.E.C.K.), Contemplative (Lectio Divina, avec minuteur) et Par la prière. Les textes des méthodes sont dans `index.html` (objet `METH`).
+- Le carnet de méditation reste sur le téléphone de chaque personne (aucune donnée envoyée au serveur). Il est consultable par mot et exportable en Markdown.
+
 ## Règles du Challenge
 - Compte sans mot de passe, lié à l'appareil. Le téléphone n'est jamais montré aux autres.
 - Création : un compte (une seule fois), puis soit un challenge de la liste, soit un intitulé avec un ou plusieurs livres (chapitres et versets de… à…, chapitre entier si aucun verset). Début, fin et nombre de lectures (1 minimum) sont pris en compte dans le calcul des étapes. Les passages d'un intitulé sont enregistrés dans la colonne `book` : aucune modification de la base D1 n'est nécessaire.

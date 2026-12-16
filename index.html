@@ -25,10 +25,16 @@ dialog label{display:block;margin:.5rem 0}dialog input,dialog select,#chal input
 div.result{border:1px solid var(--soft);padding:.6rem;border-radius:.6rem}.fall{position:fixed;top:-2rem;font-size:2rem;animation:f 4s linear forwards;pointer-events:none}@keyframes f{to{transform:translateY(110vh) rotate(360deg)}}
 dialog input[type=radio]{width:auto}.mode{border:0;padding:0}.mode label{display:inline-block;margin-right:1rem}
 .prow{border:1px solid var(--soft);border-radius:.6rem;margin:.5rem 0;padding:.5rem}.prow .row{margin:.3rem 0}.prow .row>*{flex:1 1 8rem;width:auto}
+#med input,#mview textarea,#mview input{box-sizing:border-box;font:inherit;padding:.55rem;border-radius:.6rem;border:1px solid var(--soft);background:var(--bg);color:var(--ink)}
+#mview textarea{width:100%}#mview label{display:block;margin:.7rem 0}#mview small{display:block;opacity:.8}#mbtns .cur{border:2px solid var(--gold)}#msave{width:100%;background:var(--head);color:var(--bg);margin:1rem 0}
 </style></head><body>
 <div id="bar"><button id="smaller" aria-label="Diminuer la taille du texte">A−</button><button id="bigger" aria-label="Augmenter la taille du texte">A+</button></div>
 <details id="plans"><summary id="planname"></summary><div id="planlist"></div></details>
 <dialog id="dlg"><h2 id="dt"></h2><p id="dx"></p><p id="de"></p><p class="row"><button id="dno">Annuler</button><button id="dyes"></button></p></dialog>
+<details id="med"><summary>Méditation</summary>
+<p id="mnote"></p><p class="row"><button id="mprev">Jour précédent</button><input id="mdate" type="date" min="2027-01-01" max="2027-12-31"><button id="mnext">Jour suivant</button></p>
+<div id="mhead"></div><p id="mmeth"></p><div id="mbtns"></div><button id="mgo">Méditer maintenant</button><p id="mstat"></p><button id="mjopen">Mon carnet</button>
+<div id="mjr" hidden><p class="row"><input id="mq" type="search" placeholder="Chercher dans le carnet"><button id="mx">Exporter (.md)</button></p><div id="mjl"></div></div></details>
 <details id="chal"><summary>Challenge</summary>
 <p class="row"><button id="ccreate">Créer un nouveau challenge</button><button id="cout" hidden></button></p>
 <p class="row"><select id="ft"><option value="">Tous les types</option></select><input id="fc" placeholder="Pays" size="8"><input id="fv" placeholder="Ville" size="8"></p>
@@ -48,8 +54,9 @@ dialog input[type=radio]{width:auto}.mode{border:0;padding:0}.mode label{display
 <div id="day"><h1 id="title"></h1><p id="ref"></p>
 <div class="row"><button id="prev">Jour précédent</button><button id="next">Jour suivant</button></div>
 <div id="week"></div><div id="stats"></div></div>
-<div id="text" aria-live="polite"></div><button id="mark"></button>
+<div id="mtop" hidden></div><div id="text" aria-live="polite"></div><div id="mview" hidden></div><button id="mark"></button>
 <p><label>Début du programme <input type="date" id="start"></label></p>
+<script src="meditation-2027.js"></script>
 <script>
 const ORDER="GEN Genèse 1-11,JOB Job 1-42,GEN Genèse 12-50,EXO Exode 1-40,LEV Lévitique 1-27,NUM Nombres 1-36,DEU Deutéronome 1-34,JOS Josué 1-24,JDG Juges 1-21,RUT Ruth 1-4,1SA 1_Samuel 1-31,2SA 2_Samuel 1-24,1CH 1_Chroniques 1-29,PSA Psaumes 1-150,1KI 1_Rois 1-11,PRO Proverbes 1-31,ECC Ecclésiaste 1-12,SNG Cantique 1-8,2CH 2_Chroniques 1-9,1KI 1_Rois 12-22,2CH 2_Chroniques 10-20,OBA Abdias 1-1,JOL Joël 1-3,2KI 2_Rois 1-14,JON Jonas 1-4,AMO Amos 1-9,HOS Osée 1-14,2CH 2_Chroniques 21-26,ISA Ésaïe 1-66,MIC Michée 1-7,2KI 2_Rois 15-20,2CH 2_Chroniques 27-32,NAM Nahum 1-3,ZEP Sophonie 1-3,HAB Habacuc 1-3,JER Jérémie 1-52,2KI 2_Rois 21-25,2CH 2_Chroniques 33-36,LAM Lamentations 1-5,EZK Ézéchiel 1-48,DAN Daniel 1-12,EZR Esdras 1-6,HAG Aggée 1-2,ZEC Zacharie 1-14,EST Esther 1-10,EZR Esdras 7-10,NEH Néhémie 1-13,MAL Malachie 1-4,MAT Matthieu 1-28,MRK Marc 1-16,LUK Luc 1-24,JHN Jean 1-21,ACT Actes 1-14,JAS Jacques 1-5,GAL Galates 1-6,ACT Actes 15-18,1TH 1_Thessaloniciens 1-5,2TH 2_Thessaloniciens 1-3,ACT Actes 19-20,1CO 1_Corinthiens 1-16,2CO 2_Corinthiens 1-13,ROM Romains 1-16,ACT Actes 21-28,EPH Éphésiens 1-6,PHP Philippiens 1-4,COL Colossiens 1-4,PHM Philémon 1-1,1TI 1_Timothée 1-6,TIT Tite 1-3,1PE 1_Pierre 1-5,HEB Hébreux 1-13,2TI 2_Timothée 1-4,2PE 2_Pierre 1-3,JUD Jude 1-1,1JN 1_Jean 1-5,2JN 2_Jean 1-1,3JN 3_Jean 1-1,REV Apocalypse 1-22";
 const CH=ORDER.split(',').flatMap(s=>{const[id,n,r]=s.split(' '),[a,b]=r.split('-').map(Number);return Array.from({length:b-a+1},(_,i)=>({id,n:n.replace('_',' '),c:a+i}))});
@@ -108,7 +115,7 @@ async function show(list,target){
  catch{if(mine===token)box.textContent='Texte indisponible. Connectez-vous à Internet puis réessayez.'}
 }
 const load=()=>show(PLAN[sel]);
-const mode=d=>{$('day').hidden=!d;$('mark').hidden=!d;$('back').hidden=d};
+const mode=d=>{$('day').hidden=!d;$('mark').hidden=!d;$('back').hidden=d;$('mtop').hidden=$('mview').hidden=true};
 function go(i){mode(true);sel=clamp(i);draw();load()}
 const BOOK={};for(const x of CH){BOOK[x.id]??={n:x.n,max:0};BOOK[x.id].max=Math.max(BOOK[x.id].max,x.c)}
 for(const id of CANON){$('book').add(new Option(BOOK[id].n,id));$('scope').add(new Option(BOOK[id].n,id))}
@@ -117,7 +124,7 @@ $('book').onchange=chapters;chapters();
 function openRef(id,c,v){mode(false);$('search').open=false;show([{id,c,n:BOOK[id].n}],v)}
 $('openref').onclick=()=>openRef($('book').value,+$('chap').value,+$('verse').value);
 $('back').onclick=()=>go(sel);
-const norm=t=>' '+t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim()+' ';
+const norm=t=>' '+t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim()+' ';
 let INDEX;
 async function index(){
  if(INDEX)return INDEX;
@@ -151,7 +158,16 @@ function choose(id){
 }
 $('dno').onclick=()=>$('dlg').close();
 $('dyes').onclick=()=>{$('dlg').close();if(ACT)return ACT();if(pending!==S.plan)choose(pending);$('plans').open=false};
+
+/* --- INITIALISATION PRIORITAIRE DU PROGRAMME ET DE LA LECTURE --- */
 let ACT,ACTA;
+const cwho=()=>{$('cout').hidden=!S.acct;$('cout').textContent='Supprimer mon compte ('+(S.acct?.username||'')+')'};
+cwho();
+plansUI();
+if(FIRST)$('plans').open=true;
+go(sel);
+
+/* --- SECTION CHALLENGE --- */
 const CT={nt:{n:'Lecture du Nouveau Testament',d:15,c:1},jean:{n:'Lecture de Jean',d:3,c:2},cor:{n:'Lecture de 1 et 2 Corinthiens',d:3,c:1},perso:{n:'Intitulé personnalisé',d:7,c:1},livre:{n:'Lecture d’un livre au choix',d:3,c:2},libre:{n:'Challenge libre',d:7,c:1}};
 const SC={nt:NT,jean:['JHN'],cor:['1CO','2CO']},DEF=['nt','jean','cor'];
 for(const k of [...DEF,'perso'])$('ft').add(new Option(CT[k].n,k));
@@ -160,7 +176,6 @@ const SRV=location.protocol==='file:'?'Ouvrez l’application depuis son adresse
 const api=async(m,u,b)=>{let r;try{r=await fetch(u,{method:m,headers:{'content-type':'application/json','x-token':S.acct?.token||''},body:b&&JSON.stringify(b)})}catch{throw new Error(SRV)}
  const j=await r.json().catch(()=>null);if(!j)throw new Error(SRV);if(!r.ok){const e=new Error(j.error||'Erreur');e.status=r.status;if(r.status===401&&S.acct){delete S.acct;save();cwho()}throw e}return j};
 const msg=t=>$('cmsg').textContent=t||'';
-const cwho=()=>{$('cout').hidden=!S.acct;$('cout').textContent='Supprimer mon compte ('+(S.acct?.username||'')+')'};
 const el=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;return e};
 function needAccount(then){if(S.acct)return then();ACTA=then;$('ae').textContent='';$('adlg').showModal()}
 $('ano').onclick=()=>$('adlg').close();
@@ -227,7 +242,60 @@ $('cyes').onclick=async()=>{
   passages=rows.map(r=>`${r.id} ${r.c1}${r.v1?':'+r.v1:''}-${r.c2}${r.v2?':'+r.v2:''}`).join(';')}
  else return err('Choisissez une option.');
  try{const c=await api('POST','/api/challenges',{type,title,passages,cycles,start:a,end:e});$('cdlg').close();$('chal').open=true;cdet(c.id)}catch(x){err(x.message)}};
-cwho();plansUI();if(FIRST)$('plans').open=true;
-go(sel);
+
+/* --- SECTION MÉDITATION SÉCURISÉE --- */
+let TI;
+if(!S.med || typeof S.med !== 'object') S.med = {method:'',journal:[]};
+if(!Array.isArray(S.med.journal)) S.med.journal = [];
+
+if(typeof MED2027 !== 'undefined' && Array.isArray(MED2027) && MED2027.length){
+ const MN=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'],NM={PSA:'Psaume',SNG:'Cantique des Cantiques'};
+ const MD=[];MED2027.forEach((m,mo)=>{const ps=m.p.split(';'),b=day(2027,mo,1);let k=0;for(const[n,th]of m.g){for(let i=0;i<n;i++)MD.push({e:b+k+i,m:mo,wt:th,ws:b+k,we:b+k+n-1,ref:ps[k+i]});k+=n}});
+ const SP={[day(2027,2,28)]:'Pâques',[day(2027,4,6)]:'Ascension',[day(2027,4,16)]:'Pentecôte',[day(2027,11,25)]:'Noël'};
+ const pass=r=>{const m=r.match(/^([1-3A-Z]{3}) (\d+):(\d+)(?:-(\d+))?$/);return{id:m[1],c:+m[2],a:+m[3],b:+(m[4]||m[3])}};
+ const refLabel=p=>(NM[p.id]||BOOK[p.id].n)+' '+p.c+':'+p.a+(p.b>p.a?'–'+p.b:'');
+ const METH={
+  lopa:{n:'Structurée (L.O.P.A. / S.O.A.P.)',x:'Une méthode simple en quatre étapes : Lire le passage, Observer ce qu’il dit, Prier à partir du texte, puis Appliquer une action concrète aujourd’hui. La version anglaise S.O.A.P. suit les mêmes idées (Scripture, Observation, Application, Prayer).',
+   s:[['Lire','Lisez le passage lentement, deux fois.'],['Observer','Que dit le texte ? Qui parle, à qui, de quoi ? Quels mots reviennent ?'],['Prier','Parlez à Dieu à partir de ce texte : remerciement, confession, demande.'],['Appliquer','Qu’est-ce que je mets en pratique aujourd’hui ? Une action précise.']]},
+  speck:{n:'Par questions (S.P.E.C.K.)',x:'Cinq questions posées au texte : un péché à confesser, une promesse à saisir, un exemple à suivre, un commandement à respecter, une connaissance de Dieu à retenir (Sins, Promises, Examples, Commands, Knowledge of God). Tous les textes ne répondent pas aux cinq : passez celles qui ne s’appliquent pas.',
+   s:[['Péché à confesser','Ce texte me montre-t-il un péché à confesser ?'],['Promesse à saisir','Y a-t-il une promesse de Dieu à faire mienne ?'],['Exemple à suivre','Quel exemple (bon ou mauvais) puis-je en tirer ?'],['Commandement à respecter','Y a-t-il un ordre à mettre en pratique ?'],['Connaissance de Dieu','Que découvre-je sur Dieu : son caractère, ses œuvres ?']]},
+  lectio:{n:'Contemplative (Lectio Divina)',x:'Une lecture lente et priante en quatre temps : Lectio (lire), Meditatio (méditer), Oratio (prier), Contemplatio (se taire devant Dieu). Un minuteur vous aide à tenir le temps de silence.',
+   s:[['Lectio : lire','Lisez lentement, à voix basse si possible, deux ou trois fois.'],['Meditatio : méditer','Quel mot ou quelle phrase me retient ? Pourquoi ?'],['Oratio : prier','Répondez à Dieu avec vos propres mots.'],['Contemplatio : se taire','Restez en silence devant Dieu, sans rien demander. Notez ensuite ce que vous retenez.',1]]},
+  priere:{n:'Par la prière (Prier le texte)',x:'Vous transformez le passage en prière : louange pour ce que le texte révèle de Dieu, confession, remerciement, puis demande pour vous et pour les autres.',
+   s:[['Louange','Que révèle le texte sur Dieu ? Louez-le pour cela.'],['Confession','Y a-t-il quelque chose à lui confesser ?'],['Remerciement','Pour quoi puis-je lui rendre grâce ?'],['Demande','Que lui demander, pour moi et pour les autres, à la lumière du texte ?']]}};
+ let mi=Math.min(364,Math.max(0,today()-MD[0].e));
+ function medDraw(){
+  const e=MD[mi],t=today(),p=pass(e.ref),J=S.med.journal,done=new Set(J.map(x=>x.p)),d=new Date(t*864e5),mon=t-(d.getUTCDay()+6)%7,y=d.getUTCFullYear(),mo=d.getUTCMonth();
+  const pct=(a,b)=>{let n=0,k=0;for(const x of MD)if(x.e>=a&&x.e<=b){n++;if(done.has(iso(x.e)))k++}return n?Math.round(100*k/n)+' %':'—'};
+  $('mdate').value=iso(e.e);
+  $('mnote').textContent=t<MD[0].e?'Le programme commence le 1er janvier 2027. Vous pouvez déjà parcourir les jours.':t>MD[364].e?'Le programme 2027 est terminé.':'';
+  $('mhead').replaceChildren(el('h3',fmt(e.e)+(SP[e.e]?' ('+SP[e.e]+')':'')),el('p',MN[e.m]+' : '+MED2027[e.m].t),el('p','Semaine du '+fmt(e.ws)+' au '+fmt(e.we)+' : '+e.wt),el('p','Passage : '+refLabel(p)));
+  $('mmeth').textContent='Ma méthode : '+(S.med.method&&METH[S.med.method]?METH[S.med.method].n:'à choisir');
+  $('mbtns').replaceChildren(...Object.keys(METH).map(id=>{const b=el('button',METH[id].n);b.className='result'+(id===S.med.method?' cur':'');b.onclick=()=>askMethod(id);return b}));
+  $('mstat').textContent=`Jours médités : ${pct(mon,mon+6)} cette semaine, ${pct(day(y,mo,1),day(y,mo+1,0))} ce mois.`;renderJ2();
+ }
+ function askMethod(id){const M=METH[id];ACT=()=>{S.med.method=id;save();medDraw()};$('dt').textContent=M.n;$('dx').textContent=M.x;$('de').textContent='Étapes : '+M.s.map(x=>x[0]).join(', ');$('dyes').textContent=id===S.med.method?'Garder cette méthode':'Choisir cette méthode';$('dlg').showModal()}
+ $('mprev').onclick=()=>{mi=Math.max(0,mi-1);medDraw()};$('mnext').onclick=()=>{mi=Math.min(364,mi+1);medDraw()};
+ $('mdate').onchange=()=>{const v=$('mdate').value;if(v){mi=Math.min(364,Math.max(0,parse(v)-MD[0].e));medDraw()}};
+ $('mgo').onclick=()=>{if(!S.med.method||!METH[S.med.method]){$('mnote').textContent='Choisissez d’abord une méthode ci-dessous.';return}medStart()};
+ function medStart(){
+  const e=MD[mi],p=pass(e.ref),M=METH[S.med.method],top=$('mtop'),v=$('mview');
+  mode(false);$('med').open=false;$('search').open=false;$('chal').open=false;clearInterval(TI);
+  top.replaceChildren(el('h3',M.n),el('p',fmt(e.e)+' : '+refLabel(p)));top.hidden=false;
+  const rows=M.s.map(([t,h,tm],i)=>{const l=document.createElement('label'),ta=document.createElement('textarea');l.dataset.t=t;ta.rows=2;l.append(el('b',(i+1)+'. '+t),el('small',h));
+   if(tm){const r=el('p','');r.className='row';const out=el('b','');for(const mn of[1,5,10]){const b=el('button',mn+' min');b.onclick=()=>{clearInterval(TI);let q=mn*60;TI=setInterval(()=>{if(q<=0){clearInterval(TI);out.textContent='Terminé';navigator.vibrate?.(300)}else{out.textContent=Math.floor(q/60)+':'+String(q%60).padStart(2,'0');q--}},1000)};r.append(b)}r.append(out);l.append(r)}
+   l.append(ta);return l});
+  const sb=el('button','Terminer la méditation');sb.id='msave';
+  sb.onclick=()=>{S.med.journal.unshift({p:iso(e.e),d:today(),ref:refLabel(p),mid:S.med.method,s:rows.map(l=>[l.dataset.t,l.querySelector('textarea').value.trim()])});save();clearInterval(TI);go(sel);medDraw();$('med').open=true};
+  v.replaceChildren(...rows,sb);v.hidden=false;show([{...p,n:BOOK[p.id].n}]);scrollTo(0,0);
+ }
+ function renderJ2(){const v=$('mq').value.trim(),q=v&&norm(v);$('mjl').replaceChildren(...S.med.journal.filter(e=>METH[e.mid]&&norm([e.ref,METH[e.mid].n,...e.s.map(x=>x[1])].join(' ')).includes(q)).map(e=>el('p',[fmt(parse(e.p)),e.ref,METH[e.mid].n,...e.s.filter(x=>x[1]).map(x=>x[0]+' : '+x[1])].join(' | '))))}
+ $('mq').oninput=renderJ2;$('mjopen').onclick=()=>{$('mjr').hidden=!$('mjr').hidden;renderJ2()};
+ $('mx').onclick=()=>{const md='# Carnet de méditation\n\n'+S.med.journal.filter(e=>METH[e.mid]).map(e=>`## ${fmt(parse(e.p))} : ${e.ref} (${METH[e.mid].n})\n\n`+e.s.filter(x=>x[1]).map(x=>`- **${x[0]}** : ${x[1]}`).join('\n')+'\n').join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));a.download='carnet-meditation.md';a.click()};
+ medDraw();
+} else {
+ $('mnote').textContent='Programme de méditation indisponible (fichier meditation-2027.js non chargé).';
+}
+
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{for(const x of PLAN.slice(sel,sel+7).flat())await fetch(url(x))}).catch(()=>{});
 </script></body></html>
