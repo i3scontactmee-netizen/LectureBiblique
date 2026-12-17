@@ -1,4 +1,4 @@
-const V='bible-v1',SHELL=['./','index.html','manifest.json','icon-192.png','icon-512.png','meditation-2027.js'];
+const V='bible-v1',SHELL=['./','index.html','manifest.json','icon-192.png','icon-512.png','meditation-2027.js','i18n.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{

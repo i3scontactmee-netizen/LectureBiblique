@@ -15,6 +15,12 @@ Le fichier `server.js` (ancienne version Node.js) n'est plus utile : il peut êt
 - Quatre méthodes au choix : Structurée (Lire, Observer, Prier, Appliquer), Par questions (S.P.E.C.K.), Contemplative (Lectio Divina, avec minuteur) et Par la prière. Les textes des méthodes sont dans `index.html` (objet `METH`).
 - Le carnet de méditation reste sur le téléphone de chaque personne (aucune donnée envoyée au serveur). Il est consultable par mot et exportable en Markdown.
 
+## Langues (français / anglais)
+- Le bouton FR | EN en haut change la langue ; le choix est mémorisé. Au premier lancement, la langue du navigateur est utilisée.
+- Texte biblique : Louis Segond 1910 en français, Berean Standard Bible (BSB) en anglais, tous deux via bible.helloao.org (`fra_lsg` et `BSB`).
+- Les traductions sont dans `i18n.js` : le dictionnaire `EN` (texte exact) et les règles `RX` (phrases avec des valeurs). Un texte sans traduction reste en français. Les noms de livres anglais sont dans `BN_EN`.
+- Le calendrier de méditation (`meditation-2027.js`) reste commun : seuls ses thèmes sont traduits dans `i18n.js`.
+
 ## Règles du Challenge
 - Compte sans mot de passe, lié à l'appareil. Le téléphone n'est jamais montré aux autres.
 - Création : un compte (une seule fois), puis soit un challenge de la liste, soit un intitulé avec un ou plusieurs livres (chapitres et versets de… à…, chapitre entier si aucun verset). Début, fin et nombre de lectures (1 minimum) sont pris en compte dans le calcul des étapes. Les passages d'un intitulé sont enregistrés dans la colonne `book` : aucune modification de la base D1 n'est nécessaire.

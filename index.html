@@ -39,7 +39,7 @@ details>summary::before{color:var(--head)}details>summary::after{--m:var(--i-che
 #plans>summary::before{--m:var(--i-cal)}#med>summary::before{--m:var(--i-hands)}#med>p.row{flex-wrap:nowrap;gap:.4rem}#mprev,#mnext{padding:.35rem .6rem;font-size:.85rem}#mdate{flex:1;min-width:0;padding:.3rem .4rem}#chal>summary::before{--m:var(--i-trophy)}#search>summary::before{--m:var(--i-search)}
 details p{margin:.4rem 0}
 button{padding:.4rem .8rem;border:0;border-radius:10px;background:var(--soft);color:var(--head);font-weight:600;cursor:pointer}
-#bar{align-items:center;padding:.3rem 0}#bar button{padding:.3rem .7rem}#gear{margin-left:auto;width:34px;height:34px;padding:0;border-radius:50%;display:grid;place-items:center}#gear::before{--m:var(--i-set)}
+#bar{align-items:center;padding:.3rem 0}#bar button{padding:.3rem .7rem}#bar #lang{margin-left:auto;padding:.15rem;display:flex;border-radius:10px;background:var(--soft)}#lang span{padding:.15rem .5rem;border-radius:8px;font-size:.78rem;font-weight:700;color:var(--head)}#lang span.on{background:var(--band);color:#fff}#gear{width:34px;height:34px;padding:0;border-radius:50%;display:grid;place-items:center}#gear::before{--m:var(--i-set)}
 #params{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.5rem .75rem;margin:.35rem 0}#params input{border-radius:10px;padding:.35rem .5rem}
 #day{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:.5rem 0;overflow:hidden;box-shadow:0 1px 2px rgba(15,40,90,.06);padding-bottom:.2rem}
 #title{margin:0;padding:.45rem .85rem;background:var(--band);color:#fff;font:700 1.2rem Georgia,serif;display:flex;align-items:center;gap:.5rem}#title::before{--m:var(--i-cal);width:20px;height:20px}
@@ -58,7 +58,7 @@ progress::-webkit-progress-bar{background:var(--soft);border-radius:6px}progress
 #mark{margin:.5rem 0;border-radius:10px;padding:.55rem}#back{margin:.4rem 0}input,select,textarea{border-radius:10px}
 </style></head><body>
 <header id="top">Ma lecture du jour</header>
-<div id="bar"><button id="smaller" aria-label="Diminuer la taille du texte">A−</button><button id="bigger" aria-label="Augmenter la taille du texte">A+</button><button id="gear" aria-label="Paramètres" title="Paramètres" onclick="var p=document.getElementById('params');p.hidden=!p.hidden"></button></div>
+<div id="bar"><button id="smaller" aria-label="Diminuer la taille du texte">A−</button><button id="bigger" aria-label="Augmenter la taille du texte">A+</button><button id="lang" aria-label="Langue / Language" title="Langue / Language"><span class="on">FR</span><span>EN</span></button><button id="gear" aria-label="Paramètres" title="Paramètres" onclick="var p=document.getElementById('params');p.hidden=!p.hidden"></button></div>
 <div id="params" hidden><label>Début du programme <input type="date" id="start"></label></div>
 <details id="plans"><summary id="planname"></summary><div id="planlist"></div></details>
 <dialog id="dlg"><h2 id="dt"></h2><p id="dx"></p><p id="de"></p><p class="row"><button id="dno">Annuler</button><button id="dyes"></button></p></dialog>
@@ -87,6 +87,7 @@ progress::-webkit-progress-bar{background:var(--soft);border-radius:6px}progress
 <div id="week"></div><div id="stats"></div></div>
 <div id="mtop" hidden></div><div id="text" aria-live="polite"></div><div id="mview" hidden></div><button id="mark"></button>
 <script src="meditation-2027.js"></script>
+<script src="i18n.js"></script>
 <script>
 const ORDER="GEN Genèse 1-11,JOB Job 1-42,GEN Genèse 12-50,EXO Exode 1-40,LEV Lévitique 1-27,NUM Nombres 1-36,DEU Deutéronome 1-34,JOS Josué 1-24,JDG Juges 1-21,RUT Ruth 1-4,1SA 1_Samuel 1-31,2SA 2_Samuel 1-24,1CH 1_Chroniques 1-29,PSA Psaumes 1-150,1KI 1_Rois 1-11,PRO Proverbes 1-31,ECC Ecclésiaste 1-12,SNG Cantique 1-8,2CH 2_Chroniques 1-9,1KI 1_Rois 12-22,2CH 2_Chroniques 10-20,OBA Abdias 1-1,JOL Joël 1-3,2KI 2_Rois 1-14,JON Jonas 1-4,AMO Amos 1-9,HOS Osée 1-14,2CH 2_Chroniques 21-26,ISA Ésaïe 1-66,MIC Michée 1-7,2KI 2_Rois 15-20,2CH 2_Chroniques 27-32,NAM Nahum 1-3,ZEP Sophonie 1-3,HAB Habacuc 1-3,JER Jérémie 1-52,2KI 2_Rois 21-25,2CH 2_Chroniques 33-36,LAM Lamentations 1-5,EZK Ézéchiel 1-48,DAN Daniel 1-12,EZR Esdras 1-6,HAG Aggée 1-2,ZEC Zacharie 1-14,EST Esther 1-10,EZR Esdras 7-10,NEH Néhémie 1-13,MAL Malachie 1-4,MAT Matthieu 1-28,MRK Marc 1-16,LUK Luc 1-24,JHN Jean 1-21,ACT Actes 1-14,JAS Jacques 1-5,GAL Galates 1-6,ACT Actes 15-18,1TH 1_Thessaloniciens 1-5,2TH 2_Thessaloniciens 1-3,ACT Actes 19-20,1CO 1_Corinthiens 1-16,2CO 2_Corinthiens 1-13,ROM Romains 1-16,ACT Actes 21-28,EPH Éphésiens 1-6,PHP Philippiens 1-4,COL Colossiens 1-4,PHM Philémon 1-1,1TI 1_Timothée 1-6,TIT Tite 1-3,1PE 1_Pierre 1-5,HEB Hébreux 1-13,2TI 2_Timothée 1-4,2PE 2_Pierre 1-3,JUD Jude 1-1,1JN 1_Jean 1-5,2JN 2_Jean 1-1,3JN 3_Jean 1-1,REV Apocalypse 1-22";
 const CH=ORDER.split(',').flatMap(s=>{const[id,n,r]=s.split(' '),[a,b]=r.split('-').map(Number);return Array.from({length:b-a+1},(_,i)=>({id,n:n.replace('_',' '),c:a+i}))});
@@ -107,13 +108,13 @@ const $=id=>document.getElementById(id);
 const day=(y,m,d)=>Date.UTC(y,m,d)/864e5;
 const today=()=>{const d=new Date();return day(d.getFullYear(),d.getMonth(),d.getDate())};
 const parse=s=>{const[y,m,d]=s.split('-').map(Number);return day(y,m-1,d)};
-const fmt=e=>new Date(e*864e5).toLocaleDateString('fr-FR',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'});
+const fmt=e=>new Date(e*864e5).toLocaleDateString(LANG==='en'?'en-GB':'fr-FR',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'});
 let S={start:'2027-01-01',done:{}},FIRST=true;try{FIRST=!localStorage.bible;S=JSON.parse(localStorage.bible)||S}catch{}
 S.plan=NAMES[S.plan]?S.plan:'chrono';let PLAN=build(S.plan);
 const save=()=>{try{localStorage.bible=JSON.stringify(S)}catch{}};
 const clamp=i=>Math.max(0,Math.min(364,i));
 let sel=clamp(today()-parse(S.start)),token=0;
-const url=x=>`https://bible.helloao.org/api/fra_lsg/${x.id}/${x.c}.json`;
+const url=x=>`https://bible.helloao.org/api/${LANG==='en'?'BSB':'fra_lsg'}/${x.id}/${x.c}.json`;
 const label=l=>l.reduce((a,x)=>{const t=a[a.length-1];t&&t.n===x.n&&t.e+1===x.c?t.e=x.c:a.push({n:x.n,s:x.c,e:x.c});return a},[]).map(t=>t.n+' '+t.s+(t.e>t.s?'–'+t.e:'')).join(', ');
 function stats(name,from,to,ic){
  const st=parse(S.start);let n=0,read=0,onTime=0;
@@ -126,17 +127,17 @@ function draw(){
  $('title').textContent=`Jour ${sel+1} sur 365`;
  {const r=$('ref'),b=document.createElement('b');r.textContent=fmt(st+sel)+' : ';b.textContent=label(PLAN[sel]);r.append(b)}
  $('stats').innerHTML=stats('Cette semaine',mon,mon+6,'book')+stats('Ce mois',day(d.getUTCFullYear(),d.getUTCMonth(),1),day(d.getUTCFullYear(),d.getUTCMonth()+1,0),'cal');
- $('week').replaceChildren(...[...'LMMJVSD'].map((l,k)=>{const i=mon+k-st,b=document.createElement('button');b.textContent=l;b.disabled=i<0||i>364;b.className=(i in S.done?'done ':'')+(i===sel?'sel':'');b.onclick=()=>go(i);return b}));
+ $('week').replaceChildren(...[...(LANG==='en'?'MTWTFSS':'LMMJVSD')].map((l,k)=>{const i=mon+k-st,b=document.createElement('button');b.textContent=l;b.disabled=i<0||i>364;b.className=(i in S.done?'done ':'')+(i===sel?'sel':'');b.onclick=()=>go(i);return b}));
  const m=$('mark');m.disabled=st+sel>t;
  m.textContent=m.disabled?'Disponible le '+fmt(st+sel):sel in S.done?'Lu (toucher pour annuler)':'Marquer comme lu';
  $('prev').disabled=!sel;$('next').disabled=sel===364;$('start').value=S.start;
 }
 const verseText=v=>(v.content||[]).map(c=>typeof c==='string'?c:c.text||'').join(' ');
-async function show(list,target){
+async function show(list,target){LASTSHOW=[list,target];
  const mine=++token,box=$('text');box.textContent='Chargement…';const out=document.createDocumentFragment();
  try{for(const x of list){
   const r=await fetch(url(x));if(!r.ok)throw 0;const j=await r.json();
-  const h=document.createElement('h2');h.textContent=x.n+' '+x.c;out.append(h);let p;
+  const h=document.createElement('h2');h.textContent=(BOOK[x.id]?BOOK[x.id].n:x.n)+' '+x.c;out.append(h);let p;
   for(const v of j.chapter.content){
    if(v.type==='heading'){if(x.a||x.b)continue;const t=document.createElement('h3');t.textContent=verseText(v);out.append(t);p=null}
    else if(v.type==='verse'){if((x.a&&v.number<x.a)||(x.b&&v.number>x.b))continue;if(!p){p=document.createElement('p');out.append(p)}const w=document.createElement('span'),n=document.createElement('sup');n.textContent=v.number;w.append(n,verseText(v)+' ');if(v.number===target)w.className='hit';p.append(w)}
@@ -155,11 +156,11 @@ function openRef(id,c,v){mode(false);$('search').open=false;show([{id,c,n:BOOK[i
 $('openref').onclick=()=>openRef($('book').value,+$('chap').value,+$('verse').value);
 $('back').onclick=()=>go(sel);
 const norm=t=>' '+t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim()+' ';
-let INDEX;
+let INDEXES={};
 async function index(){
- if(INDEX)return INDEX;
- const r=await fetch('https://bible.helloao.org/api/fra_lsg/complete.json');if(!r.ok)throw 0;
- return INDEX=(await r.json()).books.flatMap(b=>b.chapters.flatMap(k=>{const ch=k.chapter||k;return ch.content.filter(v=>v.type==='verse').map(v=>{const t=verseText(v);return{id:b.id,c:ch.number,v:v.number,t,k:norm(t)}})}));
+ const TRL=LANG==='en'?'BSB':'fra_lsg';if(INDEXES[TRL])return INDEXES[TRL];
+ const r=await fetch(`https://bible.helloao.org/api/${TRL}/complete.json`);if(!r.ok)throw 0;
+ return INDEXES[TRL]=(await r.json()).books.flatMap(b=>b.chapters.flatMap(k=>{const ch=k.chapter||k;return ch.content.filter(v=>v.type==='verse').map(v=>{const t=verseText(v);return{id:b.id,c:ch.number,v:v.number,t,k:norm(t)}})}));
 }
 $('find').onclick=async()=>{
  const q=norm($('q').value),scope=$('scope').value,info=$('info'),res=$('results');res.replaceChildren();
@@ -190,7 +191,7 @@ $('dno').onclick=()=>$('dlg').close();
 $('dyes').onclick=()=>{$('dlg').close();if(ACT)return ACT();if(pending!==S.plan)choose(pending);$('plans').open=false};
 
 /* --- INITIALISATION PRIORITAIRE DU PROGRAMME ET DE LA LECTURE --- */
-let ACT,ACTA;
+let ACT,ACTA,CURC,LASTSHOW;
 const cwho=()=>{$('cout').hidden=!S.acct;$('cout').textContent='Supprimer mon compte ('+(S.acct?.username||'')+')'};
 cwho();
 plansUI();
@@ -210,12 +211,12 @@ const el=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;retur
 function needAccount(then){if(S.acct)return then();ACTA=then;$('ae').textContent='';$('adlg').showModal()}
 $('ano').onclick=()=>$('adlg').close();
 $('ayes').onclick=async()=>{try{const r=await api('POST','/api/accounts',{username:$('au').value,country:$('ac').value,city:$('av').value,phone:$('ap').value});S.acct={token:r.token,username:r.username};save();cwho();$('adlg').close();ACTA()}catch(e){$('ae').textContent=e.message}};
-$('cout').onclick=async()=>{if(!confirm('Supprimer votre compte et vos participations ?'))return;try{await api('POST','/api/delete-me')}catch{}delete S.acct;save();cwho();$('cdet').hidden=true;$('clist').hidden=false;clist()};
+$('cout').onclick=async()=>{if(!confirm(trs('Supprimer votre compte et vos participations ?')))return;try{await api('POST','/api/delete-me')}catch{}delete S.acct;save();cwho();$('cdet').hidden=true;$('clist').hidden=false;clist()};
 async function clist(){
  const q=new URLSearchParams({type:$('ft').value,country:$('fc').value.trim(),city:$('fv').value.trim()});
  try{const L=await api('GET','/api/challenges?'+q);msg(L.length?'':'Aucun challenge en cours pour ces critères.');
   $('clist').replaceChildren(...L.map(c=>{const d=document.createElement('div'),st=parse(c.start);d.className='result';
-   d.append(el('b',c.title),` · ${CT[c.type].n} · ${c.city}, ${c.country} · ${c.n} participant(s) · ${fmt(st)} → ${fmt(parse(c.end))}${today()<st?' (pas encore commencé)':''} `);
+   d.append(el('b',c.title),` · ${c.title===CT[c.type].n?'':CT[c.type].n+' · '}${c.city}, ${c.country} · ${c.n} participant(s) · ${fmt(st)} → ${fmt(parse(c.end))}${today()<st?' (pas encore commencé)':''} `);
    const v=el('button','Voir'),a=el('button','Adhérer');v.onclick=()=>cdet(c.id);a.onclick=()=>needAccount(()=>join(c.id));d.append(v,' ',a);return d}))}
  catch(e){msg(e.message);$('clist').replaceChildren()}
 }
@@ -229,8 +230,8 @@ function units(c){
 function steps(c){const n=parse(c.end)-parse(c.start)+1,l=units(c);if(!l.length)return Array(n).fill([]);
  const r=Array.from({length:c.cycles},()=>l).flat();return Array.from({length:n},(_,i)=>r.slice(R(i*r.length/n),R((i+1)*r.length/n)))}
 function plabel(l){const runs=[];for(const x of l){const t=runs[runs.length-1];if(t&&t.n===x.n&&t.e.c+1===x.c&&!t.e.b&&!x.a)t.e=x;else runs.push({n:x.n,s:x,e:x})}
- return runs.map(r=>{const s=r.s,e=r.e;return s.c===e.c?r.n+' '+s.c+((s.a||e.b)?':'+(s.a||1)+'–'+(e.b||'fin'):''):r.n+' '+s.c+(s.a?':'+s.a:'')+'–'+e.c+(e.b?':'+e.b:'')}).join(', ')}
-async function cdet(id){
+ return runs.map(r=>{const s=r.s,e=r.e;return s.c===e.c?r.n+' '+s.c+((s.a||e.b)?':'+(s.a||1)+'–'+(e.b||(LANG==='en'?'end':'fin')):''):r.n+' '+s.c+(s.a?':'+s.a:'')+'–'+e.c+(e.b?':'+e.b:'')}).join(', ')}
+async function cdet(id){CURC=id;
  try{const c=await api('GET','/api/challenges/'+id),me=c.people.find(p=>p.me),st=steps(c),t=today()-parse(c.start),box=$('cdet');
   const kids=[el('h3',c.title),el('p',`${c.city}, ${c.country} · ${fmt(parse(c.start))} → ${fmt(parse(c.end))} · ${c.total} étape(s), une par jour`)];if(c.type==='perso')kids.push(el('p','Passages : '+plabel(units(c))));
   if(me){const k=me.done;kids.push(el('p',k>=c.total?'Terminé, félicitations !':`Ma prochaine étape (jour ${k+1}) : ${plabel(st[k])||'lecture libre'}`));
@@ -283,7 +284,7 @@ if(typeof MED2027 !== 'undefined' && Array.isArray(MED2027) && MED2027.length){
  const MD=[];MED2027.forEach((m,mo)=>{const ps=m.p.split(';'),b=day(2027,mo,1);let k=0;for(const[n,th]of m.g){for(let i=0;i<n;i++)MD.push({e:b+k+i,m:mo,wt:th,ws:b+k,we:b+k+n-1,ref:ps[k+i]});k+=n}});
  const SP={[day(2027,2,28)]:'Pâques',[day(2027,4,6)]:'Ascension',[day(2027,4,16)]:'Pentecôte',[day(2027,11,25)]:'Noël'};
  const pass=r=>{const m=r.match(/^([1-3A-Z]{3}) (\d+):(\d+)(?:-(\d+))?$/);return{id:m[1],c:+m[2],a:+m[3],b:+(m[4]||m[3])}};
- const refLabel=p=>(NM[p.id]||BOOK[p.id].n)+' '+p.c+':'+p.a+(p.b>p.a?'–'+p.b:'');
+ const erf=e=>e.r?refLabel(pass(e.r)):e.ref;const refLabel=p=>((LANG==='en'?{PSA:'Psalm',SNG:'Song of Solomon'}:NM)[p.id]||BOOK[p.id].n)+' '+p.c+':'+p.a+(p.b>p.a?'–'+p.b:'');
  const METH={
   lopa:{n:'Structurée (L.O.P.A. / S.O.A.P.)',x:'Une méthode simple en quatre étapes : Lire le passage, Observer ce qu’il dit, Prier à partir du texte, puis Appliquer une action concrète aujourd’hui. La version anglaise S.O.A.P. suit les mêmes idées (Scripture, Observation, Application, Prayer).',
    s:[['Lire','Lisez le passage lentement, deux fois.'],['Observer','Que dit le texte ? Qui parle, à qui, de quoi ? Quels mots reviennent ?'],['Prier','Parlez à Dieu à partir de ce texte : remerciement, confession, demande.'],['Appliquer','Qu’est-ce que je mets en pratique aujourd’hui ? Une action précise.']]},
@@ -299,7 +300,7 @@ if(typeof MED2027 !== 'undefined' && Array.isArray(MED2027) && MED2027.length){
   const pct=(a,b)=>{let n=0,k=0;for(const x of MD)if(x.e>=a&&x.e<=b){n++;if(done.has(iso(x.e)))k++}return n?Math.round(100*k/n)+' %':'—'};
   $('mdate').value=iso(e.e);
   $('mnote').textContent=t<MD[0].e?'Le programme commence le 1er janvier 2027. Vous pouvez déjà parcourir les jours.':t>MD[364].e?'Le programme 2027 est terminé.':'';
-  $('mhead').replaceChildren(el('h3',fmt(e.e)+(SP[e.e]?' ('+SP[e.e]+')':'')),el('p',MN[e.m]+' : '+MED2027[e.m].t),el('p','Semaine du '+fmt(e.ws)+' au '+fmt(e.we)+' : '+e.wt),el('p','Passage : '+refLabel(p)));
+  $('mhead').replaceChildren(el('h3',fmt(e.e)+(SP[e.e]?' ('+trs(SP[e.e])+')':'')),el('p',trs(MN[e.m])+' : '+trs(MED2027[e.m].t)),el('p',(LANG==='en'?'Week from '+fmt(e.ws)+' to '+fmt(e.we):'Semaine du '+fmt(e.ws)+' au '+fmt(e.we))+' : '+trs(e.wt)),el('p','Passage : '+refLabel(p)));
   $('mmeth').textContent='Ma méthode : '+(S.med.method&&METH[S.med.method]?METH[S.med.method].n:'à choisir');
   $('mbtns').replaceChildren(...Object.keys(METH).map(id=>{const b=el('button',METH[id].n);b.className='result'+(id===S.med.method?' cur':'');b.onclick=()=>askMethod(id);return b}));
   $('mstat').textContent=`Jours médités : ${pct(mon,mon+6)} cette semaine, ${pct(day(y,mo,1),day(y,mo+1,0))} ce mois.`;renderJ2();
@@ -316,16 +317,27 @@ if(typeof MED2027 !== 'undefined' && Array.isArray(MED2027) && MED2027.length){
    if(tm){const r=el('p','');r.className='row';const out=el('b','');for(const mn of[1,5,10]){const b=el('button',mn+' min');b.onclick=()=>{clearInterval(TI);let q=mn*60;TI=setInterval(()=>{if(q<=0){clearInterval(TI);out.textContent='Terminé';navigator.vibrate?.(300)}else{out.textContent=Math.floor(q/60)+':'+String(q%60).padStart(2,'0');q--}},1000)};r.append(b)}r.append(out);l.append(r)}
    l.append(ta);return l});
   const sb=el('button','Terminer la méditation');sb.id='msave';
-  sb.onclick=()=>{S.med.journal.unshift({p:iso(e.e),d:today(),ref:refLabel(p),mid:S.med.method,s:rows.map(l=>[l.dataset.t,l.querySelector('textarea').value.trim()])});save();clearInterval(TI);go(sel);medDraw();$('med').open=true};
+  sb.onclick=()=>{S.med.journal.unshift({p:iso(e.e),d:today(),ref:refLabel(p),r:e.ref,mid:S.med.method,s:rows.map(l=>[l.dataset.t,l.querySelector('textarea').value.trim()])});save();clearInterval(TI);go(sel);medDraw();$('med').open=true};
   v.replaceChildren(...rows,sb);v.hidden=false;show([{...p,n:BOOK[p.id].n}]);scrollTo(0,0);
  }
- function renderJ2(){const v=$('mq').value.trim(),q=v&&norm(v);$('mjl').replaceChildren(...S.med.journal.filter(e=>METH[e.mid]&&norm([e.ref,METH[e.mid].n,...e.s.map(x=>x[1])].join(' ')).includes(q)).map(e=>el('p',[fmt(parse(e.p)),e.ref,METH[e.mid].n,...e.s.filter(x=>x[1]).map(x=>x[0]+' : '+x[1])].join(' | '))))}
+ function renderJ2(){const v=$('mq').value.trim(),q=v&&norm(v);$('mjl').replaceChildren(...S.med.journal.filter(e=>METH[e.mid]&&norm([e.ref,METH[e.mid].n,...e.s.map(x=>x[1])].join(' ')).includes(q)).map(e=>el('p',[fmt(parse(e.p)),erf(e),trs(METH[e.mid].n),...e.s.filter(x=>x[1]).map(x=>trs(x[0])+' : '+x[1])].join(' | '))))}
  $('mq').oninput=renderJ2;$('mjopen').onclick=()=>{$('mjr').hidden=!$('mjr').hidden;renderJ2()};
- $('mx').onclick=()=>{const md='# Carnet de méditation\n\n'+S.med.journal.filter(e=>METH[e.mid]).map(e=>`## ${fmt(parse(e.p))} : ${e.ref} (${METH[e.mid].n})\n\n`+e.s.filter(x=>x[1]).map(x=>`- **${x[0]}** : ${x[1]}`).join('\n')+'\n').join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));a.download='carnet-meditation.md';a.click()};
- medDraw();
+ $('mx').onclick=()=>{const md='# '+trs('Carnet de méditation')+'\n\n'+S.med.journal.filter(e=>METH[e.mid]).map(e=>`## ${fmt(parse(e.p))}${LANG==='en'?':':' :'} ${erf(e)} (${trs(METH[e.mid].n)})\n\n`+e.s.filter(x=>x[1]).map(x=>`- **${trs(x[0])}**${LANG==='en'?':':' :'} ${x[1]}`).join('\n')+'\n').join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));a.download='carnet-meditation.md';a.click()};
+ medDraw();window.medRefresh=()=>medDraw();
 } else {
  $('mnote').textContent='Programme de méditation indisponible (fichier meditation-2027.js non chargé).';
 }
 
+/* --- LANGUE FR/EN : mise à jour de l’affichage quand on change de langue --- */
+let BN_FR;
+window.onLang=function(){
+ if(!BN_FR){BN_FR={};for(const x of CH)BN_FR[x.id]??=x.n}
+ const N=LANG==='en'?BN_EN:BN_FR;for(const x of CH)x.n=N[x.id];for(const id in BOOK)BOOK[id].n=N[id];
+ document.querySelectorAll('select option').forEach(o=>{if(BOOK[o.value])o.textContent=BOOK[o.value].n});
+ const run=f=>{try{f()}catch(e){console.error(e)}};
+ run(draw);run(plansUI);run(cwho);run(()=>window.medRefresh&&window.medRefresh());
+ if($('chal').open)run(()=>{if(!$('cdet').hidden&&CURC)cdet(CURC);else clist()});
+ if(LASTSHOW)run(()=>show(...LASTSHOW));
+};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{for(const x of PLAN.slice(sel,sel+7).flat())await fetch(url(x))}).catch(()=>{});
 </script></body></html>
