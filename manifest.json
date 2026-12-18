@@ -1,6 +1,6 @@
 {
- "name": "Ma lecture du jour",
- "short_name": "Lecture",
+ "name": "Mon Plan de Lecture Biblique",
+ "short_name": "Plan biblique",
  "lang": "fr",
  "start_url": "./",
  "display": "standalone",

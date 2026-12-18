@@ -15,6 +15,11 @@ Le fichier `server.js` (ancienne version Node.js) n'est plus utile : il peut êt
 - Quatre méthodes au choix : Structurée (Lire, Observer, Prier, Appliquer), Par questions (S.P.E.C.K.), Contemplative (Lectio Divina, avec minuteur) et Par la prière. Les textes des méthodes sont dans `index.html` (objet `METH`).
 - Le carnet de méditation reste sur le téléphone de chaque personne (aucune donnée envoyée au serveur). Il est consultable par mot et exportable en Markdown.
 
+## Présentation
+- L'en-tête utilise `header.jpg` (photo recadrée de votre image) avec le titre en texte, donc traduisible. Pour changer la photo, remplacer ce fichier.
+- Le bouton de réglages (à droite) contient la date de début du programme et l'apparence : Auto (suit le téléphone), Jour ou Nuit. Le choix est mémorisé.
+- Le pied de page (© 2026, version, contact WhatsApp) est à la fin de `index.html`, dans la balise `<footer id="foot">`. Changer le numéro de version à cet endroit à chaque mise à jour.
+
 ## Langues (français / anglais)
 - Le bouton FR | EN en haut change la langue ; le choix est mémorisé. Au premier lancement, la langue du navigateur est utilisée.
 - Texte biblique : Louis Segond 1910 en français, Berean Standard Bible (BSB) en anglais, tous deux via bible.helloao.org (`fra_lsg` et `BSB`).
