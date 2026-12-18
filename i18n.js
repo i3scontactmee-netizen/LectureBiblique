@@ -73,7 +73,7 @@ const EN={
 "Le serveur du Challenge est injoignable. Vérifiez votre connexion Internet.": "The Challenge server is unreachable. Check your Internet connection.",
 "Erreur": "Error",
 "Supprimer votre compte et vos participations ?": "Delete your account and your participations?",
-"Aucun challenge en cours pour ces critères.": "No active challenge matches these criteria.",
+"Aucun challenge en cours.": "No active challenge.",
 "Voir": "View",
 "Adhérer": "Join",
 "Ce challenge est terminé ou n’existe plus.": "This challenge has ended or no longer exists.",
@@ -264,7 +264,7 @@ const EN={
 "À retenir": "To remember"
 };
 const RX=[
- [/^Jour (\d+) sur 365$/,'Day $1 of 365'],[/^Disponible le (.+)$/,'Available on $1'],[/^Chapitre (\d+)$/,'Chapter $1'],
+ [/^Jour (\d+) sur 365$/,'Day $1 of 365'],[/^Challenge\(s\) en cours \((\d+)\)$/,'Active challenge(s) ($1)'],[/^Disponible le (.+)$/,'Available on $1'],[/^Chapitre (\d+)$/,'Chapter $1'],
  [/^Cette semaine :$/,'This week:'],[/^Ce mois :$/,'This month:'],
  [/^(\d+) verset\(s\) trouvé\(s\)(.*)$/,(m,n,r)=>n+' verse(s) found'+trs(r)],
  [/^Programme : (.+)$/,(m,x)=>'Program: '+trs(x)],[/^Premier jour : (.+)$/,'First day: $1'],[/ \(en cours\)$/,' (current)'],

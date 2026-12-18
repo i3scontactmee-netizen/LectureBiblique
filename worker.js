@@ -76,9 +76,11 @@ export default {
           FROM challenges c LEFT JOIN members m ON c.id = m.challenge_id
           WHERE c.end >= ? GROUP BY c.id ORDER BY c.start ASC
         `).bind(t).all();
+        const mineRows = me ? (await db.prepare('SELECT challenge_id FROM members WHERE account_id = ?').bind(me.id).all()).results : [];
+        const mine = new Set(mineRows.map(r => r.challenge_id));
         return resJson(200, results
           .filter(c => (!type || c.type === type) && (!country || c.country.toLowerCase().includes(country)) && (!city || c.city.toLowerCase().includes(city)))
-          .map(c => ({ id: c.id, type: c.type, title: c.title, book: c.book, cycles: c.cycles, start: c.start, end: c.end, country: c.country, city: c.city, n: c.n, total: total(c) }))
+          .map(c => ({ id: c.id, type: c.type, title: c.title, book: c.book, cycles: c.cycles, start: c.start, end: c.end, country: c.country, city: c.city, n: c.n, total: total(c), mine: mine.has(c.id) }))
         );
       }
 

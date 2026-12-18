@@ -26,6 +26,10 @@ Le fichier `server.js` (ancienne version Node.js) n'est plus utile : il peut êt
 - Les traductions sont dans `i18n.js` : le dictionnaire `EN` (texte exact) et les règles `RX` (phrases avec des valeurs). Un texte sans traduction reste en français. Les noms de livres anglais sont dans `BN_EN`.
 - Le calendrier de méditation (`meditation-2027.js`) reste commun : seuls ses thèmes sont traduits dans `i18n.js`.
 
+## Mise à jour du Challenge (important)
+Redéployer aussi `worker.js` : la liste des challenges indique maintenant lesquels vous avez déjà rejoints (champ `mine`) pour masquer « Adhérer ». Sans ce redéploiement, l'application masque ce bouton uniquement pour les challenges rejoints depuis cet appareil.
+Les filtres (type, pays, ville) sont seulement masqués dans `index.html` (ligne avec `id="ft"`) : retirer l'attribut `hidden` pour les réactiver.
+
 ## Règles du Challenge
 - Compte sans mot de passe, lié à l'appareil. Le téléphone n'est jamais montré aux autres.
 - Création : un compte (une seule fois), puis soit un challenge de la liste, soit un intitulé avec un ou plusieurs livres (chapitres et versets de… à…, chapitre entier si aucun verset). Début, fin et nombre de lectures (1 minimum) sont pris en compte dans le calcul des étapes. Les passages d'un intitulé sont enregistrés dans la colonne `book` : aucune modification de la base D1 n'est nécessaire.
