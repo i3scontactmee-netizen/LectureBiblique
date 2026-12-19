@@ -73,10 +73,12 @@ body{padding-bottom:1.2rem}#foot{text-align:center;font-size:.75rem;opacity:.85;
 #chal .result{padding:.45rem .6rem;margin:.3rem 0;font-size:.86rem;line-height:1.35}#chal .result b{display:block;font-size:.95rem}#chal .result span{display:block;margin-bottom:.3rem;opacity:.9}
 #cdet h3{margin:.3rem 0 .1rem;font-size:1rem}#cdet p{margin:.2rem 0;font-size:.88rem}#cdet h4{margin:.5rem 0 .2rem}
 #chal .result{box-sizing:border-box}#cout{margin-top:.5rem;padding:.25rem .6rem;font-size:.78rem;opacity:.85}
+.off{margin-top:.6rem}.off>b{display:block;font-size:.85rem;margin-bottom:.2rem}.orow{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:.25rem 0;font-size:.82rem}.orow small{display:block;opacity:.8}.orow button{padding:.2rem .6rem;font-size:.78rem}#dlnote{margin:.2rem 0;font-size:.78rem;opacity:.85}
 </style></head><body>
 <header id="top"><b>Mon Plan de Lecture</b> <b class="gold">Biblique</b><small>Lire • Méditer • Grandir dans la foi</small></header>
 <div id="bar"><button id="smaller" aria-label="Diminuer la taille du texte">A−</button><button id="bigger" aria-label="Augmenter la taille du texte">A+</button><button id="lang" aria-label="Langue / Language" title="Langue / Language"><span class="on">FR</span><span>EN</span></button><button id="gear" aria-label="Paramètres" title="Paramètres" onclick="var p=document.getElementById('params');p.hidden=!p.hidden"></button></div>
-<div id="params" hidden><label>Début du programme <input type="date" id="start"></label><div class="theme"><span>Apparence</span><div id="theme" class="seg"><button data-t="auto">Auto</button><button data-t="light">Jour</button><button data-t="dark">Nuit</button></div></div></div>
+<div id="params" hidden><label>Début du programme <input type="date" id="start"></label><div class="theme"><span>Apparence</span><div id="theme" class="seg"><button data-t="auto">Auto</button><button data-t="light">Jour</button><button data-t="dark">Nuit</button></div></div><div class="off"><b>Bible hors connexion</b><div id="offl"></div></div></div>
+<p id="dlnote" hidden></p>
 <details id="plans"><summary id="planname"></summary><div id="planlist"></div></details>
 <dialog id="dlg"><h2 id="dt"></h2><p id="dx"></p><p id="de"></p><p class="row"><button id="dno">Annuler</button><button id="dyes"></button></p></dialog>
 <details id="med"><summary>Méditation</summary>
@@ -154,14 +156,14 @@ const verseText=v=>(v.content||[]).map(c=>typeof c==='string'?c:c.text||'').join
 async function show(list,target){LASTSHOW=[list,target];
  const mine=++token,box=$('text');box.textContent='Chargement…';const out=document.createDocumentFragment();
  try{for(const x of list){
-  const r=await fetch(url(x));if(!r.ok)throw 0;const j=await r.json();
+  const j=await chapterJson(x);
   const h=document.createElement('h2');h.textContent=(BOOK[x.id]?BOOK[x.id].n:x.n)+' '+x.c;out.append(h);let p;
   for(const v of j.chapter.content){
    if(v.type==='heading'){if(x.a||x.b)continue;const t=document.createElement('h3');t.textContent=verseText(v);out.append(t);p=null}
    else if(v.type==='verse'){if((x.a&&v.number<x.a)||(x.b&&v.number>x.b))continue;if(!p){p=document.createElement('p');out.append(p)}const w=document.createElement('span'),n=document.createElement('sup');n.textContent=v.number;w.append(n,verseText(v)+' ');if(v.number===target)w.className='hit';p.append(w)}
   }
  }if(mine===token){box.replaceChildren(out);box.querySelector('.hit')?.scrollIntoView({block:'center'})}}
- catch{if(mine===token)box.textContent='Texte indisponible. Connectez-vous à Internet puis réessayez.'}
+ catch{if(mine===token)box.textContent='Texte indisponible. Connectez-vous à Internet puis réessayez, ou téléchargez la Bible dans les réglages (lecture hors connexion).'}
 }
 const load=()=>show(PLAN[sel]);
 const mode=d=>{$('day').hidden=!d;$('mark').hidden=!d;$('back').hidden=d;$('mtop').hidden=$('mview').hidden=true};
@@ -177,6 +179,10 @@ const norm=t=>' '+t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replac
 let INDEXES={};
 async function index(){
  const TRL=LANG==='en'?'BSB':'fra_lsg';if(INDEXES[TRL])return INDEXES[TRL];
+ if(OFF[LANG]&&OFF[LANG].ready){const[ks,vs]=await idbRange(LANG+':'),rows=[];
+  ks.forEach((k,i)=>{const m=/^..:([1-3A-Z]{3}):(\d+)$/.exec(k);if(m&&Array.isArray(vs[i]))rows.push([CANON.indexOf(m[1]),+m[2],m[1],vs[i]])});
+  rows.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  return INDEXES[TRL]=rows.flatMap(([,c,id,cont])=>cont.filter(a=>a[0]===1).map(a=>({id,c,v:a[1],t:a[2],k:norm(a[2])})))}
  const r=await fetch(`https://bible.helloao.org/api/${TRL}/complete.json`);if(!r.ok)throw 0;
  return INDEXES[TRL]=(await r.json()).books.flatMap(b=>b.chapters.flatMap(k=>{const ch=k.chapter||k;return ch.content.filter(v=>v.type==='verse').map(v=>{const t=verseText(v);return{id:b.id,c:ch.number,v:v.number,t,k:norm(t)}})}));
 }
@@ -209,6 +215,16 @@ $('dno').onclick=()=>$('dlg').close();
 $('dyes').onclick=()=>{$('dlg').close();if(ACT)return ACT();if(pending!==S.plan)choose(pending);$('plans').open=false};
 
 /* --- INITIALISATION PRIORITAIRE DU PROGRAMME ET DE LA LECTURE --- */
+/* --- Lecture hors connexion : la Bible est enregistrée dans l’appareil (IndexedDB) --- */
+var _idb,OFF={};
+function idbOpen(){return _idb||(_idb=new Promise((res,rej)=>{const r=indexedDB.open('bible-offline',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+function idbDo(mode,f){return idbOpen().then(db=>new Promise((res,rej)=>{const t=db.transaction('kv',mode),q=f(t.objectStore('kv'));t.oncomplete=()=>res(q&&'result' in q?q.result:undefined);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}))}
+function idbGet(k){return idbDo('readonly',s=>s.get(k))}
+function idbPut(k,v){return idbDo('readwrite',s=>s.put(v,k))}
+function idbRange(pre){return idbOpen().then(db=>new Promise((res,rej)=>{const t=db.transaction('kv','readonly'),s=t.objectStore('kv'),rg=IDBKeyRange.bound(pre,pre+'\uffff'),k=s.getAllKeys(rg),v=s.getAll(rg);t.oncomplete=()=>res([k.result,v.result]);t.onerror=()=>rej(t.error)}))}
+async function chapterJson(x){
+ try{const c=await idbGet(LANG+':'+x.id+':'+x.c);if(c)return{chapter:{content:c.map(a=>a[0]?{type:'verse',number:a[1],content:[a[2]]}:{type:'heading',content:[a[1]]})}}}catch(e){}
+ const r=await fetch(url(x));if(!r.ok)throw 0;return r.json()}
 let ACT,ACTA,CURC,LASTSHOW;
 const cwho=()=>{$('cout').hidden=!S.acct;$('cout').textContent='Supprimer mon compte ('+(S.acct?.username||'')+')'};
 cwho();
@@ -361,8 +377,34 @@ window.onLang=function(){
  run(draw);run(plansUI);run(cwho);run(()=>window.medRefresh&&window.medRefresh());
  if($('chal').open)run(()=>{if(!$('cdet').hidden&&CURC)cdet(CURC);else clist()});
  if(LASTSHOW)run(()=>show(...LASTSHOW));
+ run(offRender);run(offEnsure);
 };
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{for(const x of PLAN.slice(sel,sel+7).flat())await fetch(url(x))}).catch(()=>{});
+/* --- Téléchargement de la Bible pour la lecture hors connexion --- */
+const OFFTOTAL=Object.values(BOOK).reduce((a,b)=>a+b.max,0);
+async function offDownload(lang){
+ if(!OFF[lang])OFF[lang]={};const st=OFF[lang];if(st.run||st.ready)return;st.run=true;st.done=0;st.fail=0;
+ const TR=lang==='en'?'BSB':'fra_lsg',list=[];for(const id of CANON)for(let c=1;c<=BOOK[id].max;c++)list.push([id,c]);let i=0;offRender();
+ const work=async()=>{while(i<list.length){const[id,c]=list[i++],key=lang+':'+id+':'+c;
+  try{if(!await idbGet(key)){const r=await fetch(`https://bible.helloao.org/api/${TR}/${id}/${c}.json`);if(!r.ok)throw 0;const j=await r.json();
+   await idbPut(key,j.chapter.content.filter(v=>v.type==='verse'||v.type==='heading').map(v=>v.type==='verse'?[1,v.number,verseText(v)]:[0,verseText(v)]))}}catch(e){st.fail++}
+  st.done++;if(st.done%12===0)offRender()}};
+ await Promise.all([work(),work(),work(),work()]);
+ st.run=false;if(!st.fail){try{await idbPut(lang+':ready',Date.now());st.ready=true;if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){st.fail++}}
+ offRender(true)}
+function offRender(fin){
+ const box=$('offl'),note=$('dlnote');if(!box||!note)return;
+ box.replaceChildren(...['fr','en'].map(l=>{const st=OFF[l]||{},d=document.createElement('div'),L=document.createElement('div');d.className='orow';
+  L.append(el('div',l==='fr'?'Français (Louis Segond 1910)':'English (Berean Standard Bible)'),el('small',st.ready?'Prête hors connexion':st.run?`En cours : ${Math.round(100*(st.done||0)/OFFTOTAL)} %`:'Non téléchargée'));
+  d.append(L);if(!st.ready&&!st.run){const b=el('button','Télécharger');b.onclick=()=>offDownload(l);d.append(b)}return d}));
+ const st=OFF[LANG]||{};
+ if(st.run){note.hidden=false;note.textContent=`Téléchargement de la Bible (lecture hors connexion) : ${Math.round(100*(st.done||0)/OFFTOTAL)} %`}
+ else if(fin&&st.ready){note.hidden=false;note.textContent='Bible prête : la lecture fonctionne sans Internet.';setTimeout(()=>{note.hidden=true},5000)}
+ else if(fin&&st.fail){note.hidden=false;note.textContent='Téléchargement incomplet : il reprendra à la prochaine connexion.';setTimeout(()=>{note.hidden=true},6000)}
+ else note.hidden=true}
+function offEnsure(){const st=OFF[LANG];if(st&&!st.ready&&!st.run&&navigator.onLine)offDownload(LANG)}
+addEventListener('online',offEnsure);
+(async()=>{for(const l of['fr','en']){OFF[l]=OFF[l]||{};try{OFF[l].ready=!!await idbGet(l+':ready')}catch(e){}}offRender();offEnsure()})();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script><script>
 (function(){var b=document.querySelectorAll('#theme button');function mark(t){b.forEach(function(x){x.classList.toggle('on',x.dataset.t===t)})}
 function cur(){try{var t=S.theme;return t==='light'||t==='dark'?t:'auto'}catch(e){return document.documentElement.dataset.theme||'auto'}}

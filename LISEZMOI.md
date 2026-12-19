@@ -26,6 +26,11 @@ Le fichier `server.js` (ancienne version Node.js) n'est plus utile : il peut êt
 - Les traductions sont dans `i18n.js` : le dictionnaire `EN` (texte exact) et les règles `RX` (phrases avec des valeurs). Un texte sans traduction reste en français. Les noms de livres anglais sont dans `BN_EN`.
 - Le calendrier de méditation (`meditation-2027.js`) reste commun : seuls ses thèmes sont traduits dans `i18n.js`.
 
+## Utilisation hors connexion
+- Les fichiers de l'application sont enregistrés par `sw.js` (version de cache `bible-v2`). Changer ce nom à chaque mise à jour des fichiers pour forcer le renouvellement.
+- Le texte de la Bible est téléchargé chapitre par chapitre dans l'appareil (IndexedDB), automatiquement après la première ouverture avec Internet, pour la langue en cours. L'autre langue se télécharge en la choisissant, ou avec le bouton « Télécharger » des réglages (rubrique « Bible hors connexion »). Un téléchargement interrompu reprend tout seul.
+- Une fois la Bible téléchargée, la lecture, la méditation et la recherche fonctionnent sans Internet. Seul le Challenge a besoin d'une connexion.
+
 ## Mise à jour du Challenge (important)
 Redéployer aussi `worker.js` : la liste des challenges indique maintenant lesquels vous avez déjà rejoints (champ `mine`) pour masquer « Adhérer ». Sans ce redéploiement, l'application masque ce bouton uniquement pour les challenges rejoints depuis cet appareil.
 Les filtres (type, pays, ville) sont seulement masqués dans `index.html` (ligne avec `id="ft"`) : retirer l'attribut `hidden` pour les réactiver.

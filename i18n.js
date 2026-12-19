@@ -55,7 +55,7 @@ const EN={
 "Lu (toucher pour annuler)": "Read (tap to undo)",
 "Marquer comme lu": "Mark as read",
 "Chargement…": "Loading…",
-"Texte indisponible. Connectez-vous à Internet puis réessayez.": "Text unavailable. Connect to the Internet and try again.",
+"Texte indisponible. Connectez-vous à Internet puis réessayez, ou téléchargez la Bible dans les réglages (lecture hors connexion).": "Text unavailable. Connect to the Internet and try again, or download the Bible in the settings (offline reading).",
 "Saisissez un mot ou une phrase.": "Enter a word or phrase.",
 "Recherche… La première fois, toute la Bible est téléchargée (plusieurs Mo).": "Searching… The first time, the whole Bible is downloaded (several MB).",
 ", les 100 premiers sont affichés": ", the first 100 are shown",
@@ -249,6 +249,12 @@ const EN={
 "Le nombre de lectures doit être compris entre 1 et 10": "The number of readings must be between 1 and 10",
 "De": "From",
 "À": "To",
+"Bible hors connexion": "Offline Bible",
+"Prête hors connexion": "Ready offline",
+"Non téléchargée": "Not downloaded",
+"Télécharger": "Download",
+"Bible prête : la lecture fonctionne sans Internet.": "Bible ready: reading works without Internet.",
+"Téléchargement incomplet : il reprendra à la prochaine connexion.": "Download incomplete: it will resume at the next connection.",
 "Mon Plan de Lecture": "My Bible",
 "Biblique": "Reading Plan",
 "Lire • Méditer • Grandir dans la foi": "Read • Meditate • Grow in faith",
@@ -264,7 +270,7 @@ const EN={
 "À retenir": "To remember"
 };
 const RX=[
- [/^Jour (\d+) sur 365$/,'Day $1 of 365'],[/^Challenge\(s\) en cours \((\d+)\)$/,'Active challenge(s) ($1)'],[/^Disponible le (.+)$/,'Available on $1'],[/^Chapitre (\d+)$/,'Chapter $1'],
+ [/^Jour (\d+) sur 365$/,'Day $1 of 365'],[/^En cours : (\d+) %$/,'In progress: $1%'],[/^Téléchargement de la Bible \(lecture hors connexion\) : (\d+) %$/,'Downloading the Bible (offline reading): $1%'],[/^Challenge\(s\) en cours \((\d+)\)$/,'Active challenge(s) ($1)'],[/^Disponible le (.+)$/,'Available on $1'],[/^Chapitre (\d+)$/,'Chapter $1'],
  [/^Cette semaine :$/,'This week:'],[/^Ce mois :$/,'This month:'],
  [/^(\d+) verset\(s\) trouvé\(s\)(.*)$/,(m,n,r)=>n+' verse(s) found'+trs(r)],
  [/^Programme : (.+)$/,(m,x)=>'Program: '+trs(x)],[/^Premier jour : (.+)$/,'First day: $1'],[/ \(en cours\)$/,' (current)'],
