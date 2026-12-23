@@ -17,13 +17,24 @@ function randomHex(bytes) {
 }
 
 async function purge(db, t) {
-  const limit = Date.now() - 864e5;
   await db.batch([
     db.prepare('DELETE FROM members WHERE challenge_id IN (SELECT id FROM challenges WHERE end < ?)').bind(t),
-    db.prepare('DELETE FROM challenges WHERE end < ?').bind(t),
-    db.prepare('DELETE FROM accounts WHERE id NOT IN (SELECT DISTINCT account_id FROM members) AND (joined = 1 OR created < ?)').bind(limit)
+    db.prepare('DELETE FROM challenges WHERE end < ?').bind(t)
   ]);
 }
+
+async function pbkdf(pass, salt) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 100000 }, k, 256);
+  return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+const authTable = db => db.prepare('CREATE TABLE IF NOT EXISTS auth (account_id TEXT PRIMARY KEY, salt TEXT, pass TEXT, fails INTEGER DEFAULT 0, until INTEGER DEFAULT 0)').run();
+const getAuth = (db, id) => db.prepare('SELECT * FROM auth WHERE account_id = ?').bind(id).first();
+async function setPass(db, id, pass) {
+  const salt = randomHex(16);
+  await db.prepare('INSERT OR REPLACE INTO auth (account_id, salt, pass) VALUES (?, ?, ?)').bind(id, salt, await pbkdf(pass, salt)).run();
+}
+const goodPass = v => typeof v === 'string' && v.length >= 6 && v.length <= 72;
 
 export default {
   async fetch(request, env) {
@@ -84,6 +95,47 @@ export default {
         );
       }
 
+      if (['/api/accounts', '/api/login', '/api/me', '/api/update', '/api/delete-me'].includes(p)) await authTable(db);
+
+      if (post && p === '/api/login') {
+        const acc = await db.prepare('SELECT * FROM accounts WHERE LOWER(name) = LOWER(?)').bind(clean(b.username, 20)).first();
+        const x = acc && await getAuth(db, acc.id);
+        if (x && x.until > Date.now()) throw new E(429, 'Trop d’essais, réessayez dans 15 minutes.');
+        if (!x || !goodPass(b.password) || await pbkdf(b.password, x.salt) !== x.pass) {
+          if (x) await db.prepare('UPDATE auth SET fails = CASE WHEN fails >= 4 THEN 0 ELSE fails + 1 END, until = CASE WHEN fails >= 4 THEN ? ELSE 0 END WHERE account_id = ?').bind(Date.now() + 9e5, acc.id).run();
+          throw new E(403, 'Nom d’utilisateur ou mot de passe incorrect');
+        }
+        const token = randomHex(24);
+        await db.batch([
+          db.prepare('UPDATE accounts SET hash = ? WHERE id = ?').bind(await sha(token), acc.id),
+          db.prepare('UPDATE auth SET fails = 0, until = 0 WHERE account_id = ?').bind(acc.id)
+        ]);
+        return resJson(200, { token, username: acc.name });
+      }
+      if (get && p === '/api/me') {
+        const a = auth();
+        return resJson(200, { username: a.name, country: a.country, city: a.city, phone: a.phone, hasPassword: !!await getAuth(db, a.id) });
+      }
+      if (post && p === '/api/logout') {
+        const a = auth();
+        await db.prepare('UPDATE accounts SET hash = ? WHERE id = ?').bind(randomHex(32), a.id).run();
+        return resJson(200, { ok: 1 });
+      }
+      if (post && p === '/api/update') {
+        const a = auth(), x = await getAuth(db, a.id);
+        const name = clean(b.username, 20), country = clean(b.country, 40), city = clean(b.city, 40);
+        const phone = clean(b.phone, 20).replace(/[^\d+]/g, '');
+        if (name.length < 3 || !country || !city) throw new E(400, 'Nom d’utilisateur (3 caractères minimum), pays et ville obligatoires');
+        if (await db.prepare('SELECT id FROM accounts WHERE LOWER(name) = LOWER(?) AND id <> ?').bind(name, a.id).first()) throw new E(409, 'Ce nom d’utilisateur est déjà pris');
+        if (b.password) {
+          if (!goodPass(b.password)) throw new E(400, 'Mot de passe : 6 caractères minimum');
+          if (x && await pbkdf(String(b.current), x.salt) !== x.pass) throw new E(403, 'Mot de passe actuel incorrect');
+          await setPass(db, a.id, b.password);
+        }
+        await db.prepare('UPDATE accounts SET name = ?, country = ?, city = ?, phone = ? WHERE id = ?').bind(name, country, city, phone, a.id).run();
+        return resJson(200, { username: name });
+      }
+
       // 2. Création de compte
       if (post && p === '/api/accounts') {
         const name = clean(b.username, 20), country = clean(b.country, 40), city = clean(b.city, 40);
@@ -97,9 +149,11 @@ export default {
         if (count > 20000) throw new E(503, 'Service saturé');
         const exists = await db.prepare('SELECT id FROM accounts WHERE LOWER(name) = LOWER(?)').bind(name).first();
         if (exists) throw new E(409, 'Ce nom d’utilisateur est déjà pris');
+        if (!goodPass(b.password)) throw new E(400, 'Mot de passe : 6 caractères minimum');
         const id = crypto.randomUUID(), token = randomHex(24), hash = await sha(token);
         await db.prepare('INSERT INTO accounts (id, name, country, city, phone, hash, created, joined) VALUES (?, ?, ?, ?, ?, ?, ?, 0)')
           .bind(id, name, country, city, phone, hash, Date.now()).run();
+        await setPass(db, id, b.password);
         return resJson(200, { token, username: name }, { 'set-cookie': `dev=${token}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax` });
       }
 
@@ -180,6 +234,7 @@ export default {
         await db.batch([
           db.prepare('DELETE FROM members WHERE account_id = ?').bind(a.id),
           db.prepare('DELETE FROM challenges WHERE id NOT IN (SELECT DISTINCT challenge_id FROM members)'),
+          db.prepare('DELETE FROM auth WHERE account_id = ?').bind(a.id),
           db.prepare('DELETE FROM accounts WHERE id = ?').bind(a.id)
         ]);
         return resJson(200, { ok: 1 });

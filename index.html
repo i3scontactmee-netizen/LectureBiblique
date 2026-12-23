@@ -78,20 +78,20 @@ body{padding-bottom:1.2rem}#foot{text-align:center;font-size:.75rem;opacity:.85;
 #up{position:fixed;right:1rem;bottom:calc(5rem + env(safe-area-inset-bottom,0px));width:3rem;height:3rem;padding:0;border-radius:50%;font-size:1.5rem;background:transparent;border:2px solid var(--gold);color:var(--gold);opacity:.7;z-index:6}
 </style></head><body>
 <header id="top"><b>Mon Plan de Lecture</b> <b class="gold">Biblique</b><small>Lire • Méditer • Grandir dans la foi</small></header>
-<div id="bar"><button id="smaller" aria-label="Diminuer la taille du texte">A−</button><button id="bigger" aria-label="Augmenter la taille du texte">A+</button><span id="where"></span><button id="lang" aria-label="Langue / Language" title="Langue / Language"><span class="on">FR</span><span>EN</span></button><button id="gear" aria-label="Paramètres" title="Paramètres" onclick="var p=document.getElementById('params');p.hidden=!p.hidden"></button></div>
-<div id="params" hidden><label>Début du programme <input type="date" id="start"></label><div class="theme"><span>Apparence</span><div id="theme" class="seg"><button data-t="auto">Auto</button><button data-t="light">Jour</button><button data-t="dark">Nuit</button></div></div><div class="off"><b>Bible hors connexion</b><div id="offl"></div></div></div>
+<div id="bar"><button id="me" aria-label="Mon compte" title="Mon compte">👤</button><span id="where"></span><button id="lang" aria-label="Langue / Language" title="Langue / Language"><span class="on">FR</span><span>EN</span></button><button id="gear" aria-label="Paramètres" title="Paramètres" onclick="var p=document.getElementById('params');p.hidden=!p.hidden"></button></div>
+<div id="params" hidden><details id="plans"><summary id="planname"></summary><div id="planlist"></div></details><div class="theme"><span>Taille du texte</span><span><button id="smaller" aria-label="Diminuer la taille du texte">A−</button> <button id="bigger" aria-label="Augmenter la taille du texte">A+</button></span></div><label>Début du programme <input type="date" id="start"></label><div class="theme"><span>Apparence</span><div id="theme" class="seg"><button data-t="auto">Auto</button><button data-t="light">Jour</button><button data-t="dark">Nuit</button></div></div><div class="off"><b>Bible hors connexion</b><div id="offl"></div></div></div>
 <p id="dlnote" hidden></p>
-<details id="plans"><summary id="planname"></summary><div id="planlist"></div></details>
 <dialog id="dlg"><h2 id="dt"></h2><p id="dx"></p><p id="de"></p><p class="row"><button id="dno">Annuler</button><button id="dyes"></button></p></dialog>
 <details id="med"><summary>Méditation</summary>
-<p id="mnote"></p><p class="row"><button id="mprev">Jour précédent</button><input id="mdate" type="date" min="2027-01-01" max="2027-12-31"><button id="mnext">Jour suivant</button></p>
+<label>Début de la méditation <input type="date" id="mstart"></label>
+<p id="mnote"></p><p class="row"><button id="mprev">Jour précédent</button><input id="mdate" type="date"><button id="mnext">Jour suivant</button></p>
 <div id="mhead"></div><p id="mmeth"></p><div id="mbtns"></div><button id="mgo">Méditer maintenant</button><p id="mstat"></p><button id="mjopen">Mon carnet</button>
 <div id="mjr" hidden><p class="row"><input id="mq" type="search" placeholder="Chercher dans le carnet"><button id="mx">Exporter (.md)</button></p><div id="mjl"></div></div></details>
 <details id="chal"><summary>Challenge</summary>
 <p class="row"><button id="ccreate">Créer un nouveau challenge</button></p>
 <p class="row" hidden><select id="ft"><option value="">Tous les types</option></select><input id="fc" placeholder="Pays" size="8"><input id="fv" placeholder="Ville" size="8"></p>
-<h4 id="chead"></h4><p id="cmsg" aria-live="polite"></p><div id="clist"></div><div id="cdet" hidden></div><button id="cout" hidden></button></details>
-<dialog id="adlg"><h2>Créer mon compte</h2><label>Nom d’utilisateur (3 à 20 caractères)<input id="au" maxlength="20"></label><label>Pays<input id="ac" maxlength="40"></label><label>Ville<input id="av" maxlength="40"></label><label>Téléphone (facultatif, jamais montré aux autres)<input id="ap" type="tel" maxlength="20"></label><p><small>Votre compte est supprimé automatiquement dès que vous n’avez plus aucun challenge en cours.</small></p><p id="ae"></p><p class="row"><button id="ano">Annuler</button><button id="ayes">Créer mon compte</button></p></dialog>
+<h4 id="chead"></h4><p id="cmsg" aria-live="polite"></p><div id="clist"></div><div id="cdet" hidden></div></details>
+<dialog id="adlg"><h2 id="ah"></h2><label>Nom d’utilisateur (3 à 20 caractères)<input id="au" maxlength="20" autocomplete="username"></label><div id="aprof"><label>Pays<input id="ac" maxlength="40"></label><label>Ville<input id="av" maxlength="40"></label><label>Téléphone (facultatif, jamais montré aux autres)<input id="ap" type="tel" maxlength="20"></label></div><label id="aoldl">Mot de passe actuel<input id="aold" type="password" autocomplete="current-password"></label><label><span id="apwl"></span><input id="apw" type="password" maxlength="72"></label><p id="ae" aria-live="polite"></p><p class="row"><button id="ano">Fermer</button><button id="ayes"></button></p><p class="row"><button id="aswitch"></button><button id="alogout">Se déconnecter</button><button id="adel">Supprimer mon compte</button></p></dialog>
 <dialog id="cdlg"><h2>Nouveau challenge</h2>
 <fieldset class="mode"><label><input type="radio" name="cm" value="liste"> Choisir dans la liste</label><label><input type="radio" name="cm" value="perso"> Saisir un intitulé</label></fieldset>
 <div id="cl" hidden><label>Challenge<select id="cy"></select></label></div>
@@ -108,7 +108,7 @@ body{padding-bottom:1.2rem}#foot{text-align:center;font-size:.75rem;opacity:.85;
 <div id="week"></div><div id="stats"></div></div>
 <div id="mtop" hidden></div><div id="text" aria-live="polite"></div><div id="mview" hidden></div><button id="mark"></button>
 <button id="up" hidden aria-label="Remonter en haut" title="Remonter en haut">↑</button>
-<footer id="foot">© 2026 · Version 1.1.0 · Contact WhatsApp : <a href="https://wa.me/237699980773" target="_blank" rel="noopener">+237 6 99 98 07 73</a></footer>
+<footer id="foot">© 2026 · Version 1.1.0 · WhatsApp : <a href="https://wa.me/237699980773" target="_blank" rel="noopener">+237 6 99 98 07 73</a></footer>
 <script src="meditation-2027.js"></script>
 <script src="i18n.js"></script>
 <script>
@@ -117,12 +117,13 @@ const CH=ORDER.split(',').flatMap(s=>{const[id,n,r]=s.split(' '),[a,b]=r.split('
 const R=Math.round,CANON='GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV'.split(' '),NT=CANON.slice(39),ALL=CANON.flatMap(id=>CH.filter(x=>x.id===id));
 const spread=s=>Array.from({length:365},(_,i)=>s.flatMap(a=>a.slice(R(i*a.length/365),R((i+1)*a.length/365))));
 function build(id){
+ if(id==='nt')return ALL.filter(x=>NT.includes(x.id)).map(x=>[x]);
  const nt=ALL.filter(x=>NT.includes(x.id)),ps=ALL.filter(x=>x.id==='PSA'),k=nt.findIndex(x=>x.id==='ACT'),ot=ALL.filter(x=>!NT.includes(x.id)),I=x=>CANON.indexOf(x.id);
  return spread(id==='canon'?[ALL]:id==='mixte'?[ot.filter(x=>x.id!=='PSA'&&x.id!=='PRO'),nt,ALL.filter(x=>x.id==='PSA'||x.id==='PRO')]:
   id==='mcheyne'?[ALL.filter(x=>I(x)<17),ot.filter(x=>I(x)>=17&&x.id!=='PSA'),[...ps,...nt],[...nt.slice(k),...nt.slice(0,k),...ps]]:[CH]);
 }
-const NAMES={mixte:'Mixte',canon:'De la Genèse à l’Apocalypse',chrono:'Chronologique',mcheyne:'M’Cheyne'};
-const TXT={mixte:'Chaque jour, vous lisez un passage de l’Ancien Testament, le plus souvent un du Nouveau Testament, et un Psaume ou un Proverbe en alternance. Cela représente 3 à 4 chapitres, soit environ 15 minutes. La variété aide à tenir toute l’année, même dans les livres plus difficiles.',
+const NAMES={nt:'Nouveau Testament',mixte:'Mixte',canon:'De la Genèse à l’Apocalypse',chrono:'Chronologique',mcheyne:'M’Cheyne'};
+const TXT={nt:'Tout le Nouveau Testament, de Matthieu à l’Apocalypse, à raison d’un chapitre par jour : 260 jours, environ 5 minutes par jour.',mixte:'Chaque jour, vous lisez un passage de l’Ancien Testament, le plus souvent un du Nouveau Testament, et un Psaume ou un Proverbe en alternance. Cela représente 3 à 4 chapitres, soit environ 15 minutes. La variété aide à tenir toute l’année, même dans les livres plus difficiles.',
 canon:'Vous lisez la Bible dans l’ordre des livres, de la Genèse à l’Apocalypse, à raison d’environ 3 chapitres par jour (15 minutes). C’est le plus simple à suivre. Le Nouveau Testament commence vers la mi-octobre.',
 chrono:'Les livres sont lus dans l’ordre approximatif des événements : par exemple, Job est lu juste après les premiers chapitres de la Genèse. Environ 3 chapitres par jour (15 minutes). Le classement varie selon les auteurs : celui-ci est simplifié, par livres et grands blocs.',
 mcheyne:'Programme adapté du plan de Robert Murray M’Cheyne (XIXe siècle) : 4 lectures par jour, soit environ 20 minutes. L’Ancien Testament est lu une fois, le Nouveau Testament et les Psaumes deux fois. L’ordre exact peut différer du plan original. C’est le plus exigeant.'};
@@ -135,25 +136,25 @@ const fmt=e=>new Date(e*864e5).toLocaleDateString(LANG==='en'?'en-GB':'fr-FR',{t
 let S={start:'2027-01-01',done:{}},FIRST=true;try{FIRST=!localStorage.bible;S=JSON.parse(localStorage.bible)||S}catch{}
 S.plan=NAMES[S.plan]?S.plan:'chrono';let PLAN=build(S.plan);
 const save=()=>{try{localStorage.bible=JSON.stringify(S)}catch{}};
-const clamp=i=>Math.max(0,Math.min(364,i));
+const clamp=i=>Math.max(0,Math.min(PLAN.length-1,i));
 let sel=clamp(today()-parse(S.start)),token=0;
 const url=x=>`https://bible.helloao.org/api/${LANG==='en'?'BSB':'fra_lsg'}/${x.id}/${x.c}.json`;
 const label=l=>l.reduce((a,x)=>{const t=a[a.length-1];t&&t.n===x.n&&t.e+1===x.c?t.e=x.c:a.push({n:x.n,s:x.c,e:x.c});return a},[]).map(t=>t.n+' '+t.s+(t.e>t.s?'–'+t.e:'')).join(', ');
 function stats(name,from,to,ic){
  const st=parse(S.start);let n=0,read=0,onTime=0;
- for(let e=from;e<=to;e++){const i=e-st;if(i<0||i>364)continue;n++;if(i in S.done){read++;if(S.done[i]===e)onTime++}}
+ for(let e=from;e<=to;e++){const i=e-st;if(i<0||i>=PLAN.length)continue;n++;if(i in S.done){read++;if(S.done[i]===e)onTime++}}
  const p=v=>n?Math.round(100*v/n):0;
  return `<div class="st"><i class="ic ic-${ic}"></i><div class="sb"><p>${name} : <b>${p(read)} %</b> lu, dont ${p(onTime)} % le jour même</p><div class="pb"><progress max="100" value="${p(read)}"></progress><span class="pill">${p(read)} %</span></div></div></div>`;
 }
 function draw(){
  const st=parse(S.start),t=today(),d=new Date(t*864e5),mon=t-(d.getUTCDay()+6)%7;
- $('title').textContent=`Jour ${sel+1} sur 365`;
+ $('title').textContent=`Jour ${sel+1} sur ${PLAN.length}`;
  {const r=$('ref'),b=document.createElement('b');r.textContent=fmt(st+sel)+' : ';b.textContent=label(PLAN[sel]);r.append(b)}
  $('stats').innerHTML=stats('Cette semaine',mon,mon+6,'book')+stats('Ce mois',day(d.getUTCFullYear(),d.getUTCMonth(),1),day(d.getUTCFullYear(),d.getUTCMonth()+1,0),'cal');
- $('week').replaceChildren(...[...(LANG==='en'?'MTWTFSS':'LMMJVSD')].map((l,k)=>{const i=mon+k-st,b=document.createElement('button');b.textContent=l;b.disabled=i<0||i>364;b.className=(i in S.done?'done ':'')+(i===sel?'sel':'');b.onclick=()=>go(i);return b}));
+ $('week').replaceChildren(...[...(LANG==='en'?'MTWTFSS':'LMMJVSD')].map((l,k)=>{const i=mon+k-st,b=document.createElement('button');b.textContent=l;b.disabled=i<0||i>=PLAN.length;b.className=(i in S.done?'done ':'')+(i===sel?'sel':'');b.onclick=()=>go(i);return b}));
  const m=$('mark');m.disabled=st+sel>t;
  m.textContent=m.disabled?'Disponible le '+fmt(st+sel):sel in S.done?'Lu (toucher pour annuler)':'Marquer comme lu';
- $('prev').disabled=!sel;$('next').disabled=sel===364;$('start').value=S.start;
+ $('prev').disabled=!sel;$('next').disabled=sel===PLAN.length-1;$('start').value=S.start;
 }
 const verseText=v=>(v.content||[]).map(c=>typeof c==='string'?c:c.text||'').join(' ');
 async function show(list,target){LASTSHOW=[list,target];
@@ -222,7 +223,7 @@ let pending;
 function ask(id){ACT=null;pending=id;$('dt').textContent=NAMES[id];$('dx').textContent=TXT[id];$('de').textContent='Premier jour : '+label(build(id)[0]);$('dyes').textContent=id===S.plan?'Garder ce programme':'Valider ce programme';$('dlg').showModal()}
 function choose(id){
  S.saved=S.saved||{};S.saved[S.plan]={start:S.start,done:S.done};
- const o=S.saved[id]||{start:iso(Math.max(today(),day(2027,0,1))),done:{}};
+ const o=S.saved[id]||{start:iso(today()),done:{}};
  S.plan=id;S.start=o.start;S.done=o.done;PLAN=build(id);save();plansUI();go(clamp(today()-parse(S.start)));
 }
 $('dno').onclick=()=>$('dlg').close();
@@ -240,10 +241,10 @@ async function chapterJson(x){
  try{const c=await idbGet(LANG+':'+x.id+':'+x.c);if(c)return{chapter:{content:c.map(a=>a[0]?{type:'verse',number:a[1],content:[a[2]]}:{type:'heading',content:[a[1]]})}}}catch(e){}
  const r=await fetch(url(x));if(!r.ok)throw 0;return r.json()}
 let ACT,ACTA,CURC,LASTSHOW;
-const cwho=()=>{$('cout').hidden=!S.acct;$('cout').textContent='Supprimer mon compte ('+(S.acct?.username||'')+')'};
+const cwho=()=>{$('me').textContent=S.acct?'👤 '+S.acct.username.slice(0,8):'👤'};
 cwho();
 plansUI();
-if(FIRST)$('plans').open=true;
+if(FIRST){$('params').hidden=false;$('plans').open=true}
 go(sel);
 
 /* --- SECTION CHALLENGE --- */
@@ -256,10 +257,31 @@ const api=async(m,u,b)=>{let r;try{r=await fetch(u,{method:m,headers:{'content-t
  const j=await r.json().catch(()=>null);if(!j)throw new Error(SRV);if(!r.ok){const e=new Error(j.error||'Erreur');e.status=r.status;if(r.status===401&&S.acct){delete S.acct;S.joined={};save();cwho()}throw e}return j};
 const msg=t=>$('cmsg').textContent=t||'';
 const el=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;return e};
-function needAccount(then){if(S.acct)return then();ACTA=then;$('ae').textContent='';$('adlg').showModal()}
-$('ano').onclick=()=>$('adlg').close();
-$('ayes').onclick=async()=>{try{const r=await api('POST','/api/accounts',{username:$('au').value,country:$('ac').value,city:$('av').value,phone:$('ap').value});S.acct={token:r.token,username:r.username};save();cwho();$('adlg').close();ACTA()}catch(e){$('ae').textContent=e.message}};
-$('cout').onclick=async()=>{if(!confirm(trs('Supprimer votre compte et vos participations ?')))return;try{await api('POST','/api/delete-me')}catch{}delete S.acct;S.joined={};save();cwho();$('cdet').hidden=true;$('clist').hidden=false;clist()};
+let AM,HASPW;
+function amode(m){AM=m;const edit=m==='edit';$('ae').textContent='';$('aold').value=$('apw').value='';
+ $('ah').textContent=trs(edit?'Mon compte':m==='login'?'Se connecter':'Créer mon compte');
+ $('aprof').hidden=m==='login';$('aoldl').hidden=!edit||!HASPW;
+ $('apwl').textContent=trs(edit&&HASPW?'Nouveau mot de passe (vide : inchangé)':'Mot de passe (6 caractères minimum)');
+ $('ayes').textContent=trs(edit?'Enregistrer':m==='login'?'Se connecter':'Créer mon compte');
+ $('aswitch').textContent=trs(m==='login'?'Créer un compte':'J’ai déjà un compte');
+ $('aswitch').hidden=edit;$('alogout').hidden=$('adel').hidden=!edit}
+async function account(m){for(const i of['au','ac','av','ap'])$(i).value='';
+ if(S.acct){try{const r=await api('GET','/api/me');HASPW=r.hasPassword;$('au').value=r.username;$('ac').value=r.country;$('av').value=r.city;$('ap').value=r.phone||'';amode('edit')}
+  catch(e){amode('login');$('ae').textContent=e.message}}else amode(m||'login');
+ if(!$('adlg').open)$('adlg').showModal()}
+function needAccount(then){if(S.acct)return then();ACTA=then;account('new')}
+const closeAcct=()=>{ACTA=null;$('adlg').close()};
+const refresh=()=>{cwho();if($('chal').open){$('cdet').hidden=true;$('clist').hidden=false;clist()}};
+const forget=()=>{delete S.acct;S.joined={};save();closeAcct();refresh()};
+$('me').onclick=()=>{ACTA=null;account()};$('ano').onclick=closeAcct;
+$('aswitch').onclick=()=>amode(AM==='login'?'new':'login');
+$('ayes').onclick=async()=>{const d={username:$('au').value,country:$('ac').value,city:$('av').value,phone:$('ap').value,password:$('apw').value,current:$('aold').value};
+ try{const r=await api('POST',AM==='edit'?'/api/update':AM==='login'?'/api/login':'/api/accounts',d);
+  S.acct={token:r.token||S.acct.token,username:r.username};if(AM==='login')S.joined={};save();const next=ACTA;closeAcct();refresh();next?.()}
+ catch(e){$('ae').textContent=e.message}};
+$('alogout').onclick=async()=>{if(!HASPW){$('ae').textContent=trs('Enregistrez d’abord un mot de passe, sinon vous ne pourrez plus vous reconnecter.');return}
+ try{await api('POST','/api/logout');forget()}catch(e){$('ae').textContent=e.message}};
+$('adel').onclick=async()=>{if(!confirm(trs('Supprimer votre compte et vos participations ?')))return;try{await api('POST','/api/delete-me');forget()}catch(e){$('ae').textContent=e.message}};
 const dmy=x=>x.split('-').reverse().join('/');
 const period=c=>LANG==='en'?`From ${dmy(c.start)} to ${dmy(c.end)}, ${c.cycles} ${c.cycles===1?'time':'times'}`:`Du ${dmy(c.start)} au ${dmy(c.end)}, ${c.cycles} fois`;
 const markJoined=id=>{(S.joined=S.joined||{})[id]=1;save()};
@@ -334,7 +356,7 @@ if(!Array.isArray(S.med.journal)) S.med.journal = [];
 
 if(typeof MED2027 !== 'undefined' && Array.isArray(MED2027) && MED2027.length){
  const MN=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'],NM={PSA:'Psaume',SNG:'Cantique des Cantiques'};
- const MD=[];MED2027.forEach((m,mo)=>{const ps=m.p.split(';'),b=day(2027,mo,1);let k=0;for(const[n,th]of m.g){for(let i=0;i<n;i++)MD.push({e:b+k+i,m:mo,wt:th,ws:b+k,we:b+k+n-1,ref:ps[k+i]});k+=n}});
+ const MD=[];MED2027.forEach((m,mo)=>{const ps=m.p.split(';'),b=day(2027,mo,1);let k=0;for(const[n,th]of m.g){for(let i=0;i<n;i++)MD.push({o:b+k+i,m:mo,wt:th,wso:b+k,len:n,ref:ps[k+i]});k+=n}});
  const SP={[day(2027,2,28)]:'Pâques',[day(2027,4,6)]:'Ascension',[day(2027,4,16)]:'Pentecôte',[day(2027,11,25)]:'Noël'};
  const pass=r=>{const m=r.match(/^([1-3A-Z]{3}) (\d+):(\d+)(?:-(\d+))?$/);return{id:m[1],c:+m[2],a:+m[3],b:+(m[4]||m[3])}};
  const erf=e=>e.r?refLabel(pass(e.r)):e.ref;const refLabel=p=>((LANG==='en'?{PSA:'Psalm',SNG:'Song of Solomon'}:NM)[p.id]||BOOK[p.id].n)+' '+p.c+':'+p.a+(p.b>p.a?'–'+p.b:'');
@@ -347,20 +369,21 @@ if(typeof MED2027 !== 'undefined' && Array.isArray(MED2027) && MED2027.length){
    s:[['Lectio : lire','Lisez lentement, à voix basse si possible, deux ou trois fois.'],['Meditatio : méditer','Quel mot ou quelle phrase me retient ? Pourquoi ?'],['Oratio : prier','Répondez à Dieu avec vos propres mots.'],['Contemplatio : se taire','Restez en silence devant Dieu, sans rien demander. Notez ensuite ce que vous retenez.',1]]},
   priere:{n:'Par la prière (Prier le texte)',x:'Vous transformez le passage en prière : louange pour ce que le texte révèle de Dieu, confession, remerciement, puis demande pour vous et pour les autres.',
    s:[['Louange','Que révèle le texte sur Dieu ? Louez-le pour cela.'],['Confession','Y a-t-il quelque chose à lui confesser ?'],['Remerciement','Pour quoi puis-je lui rendre grâce ?'],['Demande','Que lui demander, pour moi et pour les autres, à la lumière du texte ?']]}};
- let mi=Math.min(364,Math.max(0,today()-MD[0].e));
+ const cl=i=>Math.min(364,Math.max(0,i));
+ let mi;const setStart=v=>{S.med.start=v;const b=parse(v);MD.forEach((x,i)=>{x.e=b+i;x.ws=b+i-(x.o-x.wso);x.we=x.ws+x.len-1});mi=cl(today()-b);$('mstart').value=v;$('mdate').min=v;$('mdate').max=iso(b+364)};
  function medDraw(){
   const e=MD[mi],t=today(),p=pass(e.ref),J=S.med.journal,done=new Set(J.map(x=>x.p)),d=new Date(t*864e5),mon=t-(d.getUTCDay()+6)%7,y=d.getUTCFullYear(),mo=d.getUTCMonth();
   const pct=(a,b)=>{let n=0,k=0;for(const x of MD)if(x.e>=a&&x.e<=b){n++;if(done.has(iso(x.e)))k++}return n?Math.round(100*k/n)+' %':'—'};
   $('mdate').value=iso(e.e);
-  $('mnote').textContent=t<MD[0].e?'Le programme commence le 1er janvier 2027. Vous pouvez déjà parcourir les jours.':t>MD[364].e?'Le programme 2027 est terminé.':'';
-  $('mhead').replaceChildren(el('h3',fmt(e.e)+(SP[e.e]?' ('+trs(SP[e.e])+')':'')),el('p',trs(MN[e.m])+' : '+trs(MED2027[e.m].t)),el('p',(LANG==='en'?'Week from '+fmt(e.ws)+' to '+fmt(e.we):'Semaine du '+fmt(e.ws)+' au '+fmt(e.we))+' : '+trs(e.wt)),el('p','Passage : '+refLabel(p)));
+  $('mnote').textContent=t<MD[0].e?'La méditation commence à la date choisie.':t>MD[364].e?'Les 365 jours sont terminés. Choisissez une nouvelle date de début.':'';
+  $('mhead').replaceChildren(el('h3',fmt(e.e)+(SP[e.e]&&e.e===e.o?' ('+trs(SP[e.e])+')':'')),el('p',(LANG==='en'?'Month ':'Mois ')+(e.m+1)+' : '+trs(MED2027[e.m].t)),el('p',(LANG==='en'?'Week from '+fmt(e.ws)+' to '+fmt(e.we):'Semaine du '+fmt(e.ws)+' au '+fmt(e.we))+' : '+trs(e.wt)),el('p','Passage : '+refLabel(p)));
   $('mmeth').textContent='Ma méthode : '+(S.med.method&&METH[S.med.method]?METH[S.med.method].n:'à choisir');
   $('mbtns').replaceChildren(...Object.keys(METH).map(id=>{const b=el('button',METH[id].n);b.className='result'+(id===S.med.method?' cur':'');b.onclick=()=>askMethod(id);return b}));
   $('mstat').textContent=`Jours médités : ${pct(mon,mon+6)} cette semaine, ${pct(day(y,mo,1),day(y,mo+1,0))} ce mois.`;renderJ2();
  }
  function askMethod(id){const M=METH[id];ACT=()=>{S.med.method=id;save();medDraw()};$('dt').textContent=M.n;$('dx').textContent=M.x;$('de').textContent='Étapes : '+M.s.map(x=>x[0]).join(', ');$('dyes').textContent=id===S.med.method?'Garder cette méthode':'Choisir cette méthode';$('dlg').showModal()}
- $('mprev').onclick=()=>{mi=Math.max(0,mi-1);medDraw()};$('mnext').onclick=()=>{mi=Math.min(364,mi+1);medDraw()};
- $('mdate').onchange=()=>{const v=$('mdate').value;if(v){mi=Math.min(364,Math.max(0,parse(v)-MD[0].e));medDraw()}};
+ $('mprev').onclick=()=>{mi=cl(mi-1);medDraw()};$('mnext').onclick=()=>{mi=cl(mi+1);medDraw()};
+ $('mdate').onchange=()=>{const v=$('mdate').value;if(v){mi=cl(parse(v)-MD[0].e);medDraw()}};
  $('mgo').onclick=()=>{if(!S.med.method||!METH[S.med.method]){$('mnote').textContent='Choisissez d’abord une méthode ci-dessous.';return}medStart()};
  function medStart(){
   const e=MD[mi],p=pass(e.ref),M=METH[S.med.method],top=$('mtop'),v=$('mview');
@@ -376,7 +399,8 @@ if(typeof MED2027 !== 'undefined' && Array.isArray(MED2027) && MED2027.length){
  function renderJ2(){const v=$('mq').value.trim(),q=v&&norm(v);$('mjl').replaceChildren(...S.med.journal.filter(e=>METH[e.mid]&&norm([e.ref,METH[e.mid].n,...e.s.map(x=>x[1])].join(' ')).includes(q)).map(e=>el('p',[fmt(parse(e.p)),erf(e),trs(METH[e.mid].n),...e.s.filter(x=>x[1]).map(x=>trs(x[0])+' : '+x[1])].join(' | '))))}
  $('mq').oninput=renderJ2;$('mjopen').onclick=()=>{$('mjr').hidden=!$('mjr').hidden;renderJ2()};
  $('mx').onclick=()=>{const md='# '+trs('Carnet de méditation')+'\n\n'+S.med.journal.filter(e=>METH[e.mid]).map(e=>`## ${fmt(parse(e.p))}${LANG==='en'?':':' :'} ${erf(e)} (${trs(METH[e.mid].n)})\n\n`+e.s.filter(x=>x[1]).map(x=>`- **${trs(x[0])}**${LANG==='en'?':':' :'} ${x[1]}`).join('\n')+'\n').join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));a.download='carnet-meditation.md';a.click()};
- medDraw();window.medRefresh=()=>medDraw();
+ $('mstart').onchange=()=>{const v=$('mstart').value;if(v){setStart(v);save();medDraw()}};
+ setStart(S.med.start||iso(today()));save();medDraw();window.medRefresh=()=>medDraw();
 } else {
  $('mnote').textContent='Programme de méditation indisponible (fichier meditation-2027.js non chargé).';
 }

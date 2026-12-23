@@ -1,6 +1,6 @@
 /* Service worker : l'application (fichiers du site) est enregistrée dans l'appareil et fonctionne sans Internet.
    Le texte biblique est enregistré à part (IndexedDB), par la page. Seules les requêtes /api/ (Challenge) passent toujours par le réseau. */
-const V='bible-v3',SHELL=['./','index.html','manifest.json','icon-192.png','icon-512.png','meditation-2027.js','i18n.js','header.jpg'];
+const V='bible-v4',SHELL=['./','index.html','manifest.json','icon-192.png','icon-512.png','meditation-2027.js','i18n.js','header.jpg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
