@@ -6,3 +6,6 @@ LISEZMOI.md
 .gitignore
 node_modules
 .wrangler
+
+server.js
+functions
