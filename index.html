@@ -74,9 +74,11 @@ body{padding-bottom:1.2rem}#foot{text-align:center;font-size:.75rem;opacity:.85;
 #cdet h3{margin:.3rem 0 .1rem;font-size:1rem}#cdet p{margin:.2rem 0;font-size:.88rem}#cdet h4{margin:.5rem 0 .2rem}
 #chal .result{box-sizing:border-box}#cout{margin-top:.5rem;padding:.25rem .6rem;font-size:.78rem;opacity:.85}
 .off{margin-top:.6rem}.off>b{display:block;font-size:.85rem;margin-bottom:.2rem}.orow{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:.25rem 0;font-size:.82rem}.orow small{display:block;opacity:.8}.orow button{padding:.2rem .6rem;font-size:.78rem}#dlnote{margin:.2rem 0;font-size:.78rem;opacity:.85}
+#bar{align-items:center;z-index:5}#where{flex:1;min-width:0;text-align:center;font-weight:600;font-size:.9rem;line-height:1.2}
+#up{position:fixed;right:1rem;bottom:calc(5rem + env(safe-area-inset-bottom,0px));width:3rem;height:3rem;padding:0;border-radius:50%;font-size:1.5rem;background:transparent;border:2px solid var(--gold);color:var(--gold);opacity:.7;z-index:6}
 </style></head><body>
 <header id="top"><b>Mon Plan de Lecture</b> <b class="gold">Biblique</b><small>Lire • Méditer • Grandir dans la foi</small></header>
-<div id="bar"><button id="smaller" aria-label="Diminuer la taille du texte">A−</button><button id="bigger" aria-label="Augmenter la taille du texte">A+</button><button id="lang" aria-label="Langue / Language" title="Langue / Language"><span class="on">FR</span><span>EN</span></button><button id="gear" aria-label="Paramètres" title="Paramètres" onclick="var p=document.getElementById('params');p.hidden=!p.hidden"></button></div>
+<div id="bar"><button id="smaller" aria-label="Diminuer la taille du texte">A−</button><button id="bigger" aria-label="Augmenter la taille du texte">A+</button><span id="where"></span><button id="lang" aria-label="Langue / Language" title="Langue / Language"><span class="on">FR</span><span>EN</span></button><button id="gear" aria-label="Paramètres" title="Paramètres" onclick="var p=document.getElementById('params');p.hidden=!p.hidden"></button></div>
 <div id="params" hidden><label>Début du programme <input type="date" id="start"></label><div class="theme"><span>Apparence</span><div id="theme" class="seg"><button data-t="auto">Auto</button><button data-t="light">Jour</button><button data-t="dark">Nuit</button></div></div><div class="off"><b>Bible hors connexion</b><div id="offl"></div></div></div>
 <p id="dlnote" hidden></p>
 <details id="plans"><summary id="planname"></summary><div id="planlist"></div></details>
@@ -105,7 +107,8 @@ body{padding-bottom:1.2rem}#foot{text-align:center;font-size:.75rem;opacity:.85;
 <div class="row"><button id="prev">Jour précédent</button><button id="next">Jour suivant</button></div>
 <div id="week"></div><div id="stats"></div></div>
 <div id="mtop" hidden></div><div id="text" aria-live="polite"></div><div id="mview" hidden></div><button id="mark"></button>
-<footer id="foot">© 2026 · Version 1.0.0 · Contact WhatsApp : <a href="https://wa.me/237699980773" target="_blank" rel="noopener">+237 6 99 98 07 73</a></footer>
+<button id="up" hidden aria-label="Remonter en haut" title="Remonter en haut">↑</button>
+<footer id="foot">© 2026 · Version 1.1.0 · Contact WhatsApp : <a href="https://wa.me/237699980773" target="_blank" rel="noopener">+237 6 99 98 07 73</a></footer>
 <script src="meditation-2027.js"></script>
 <script src="i18n.js"></script>
 <script>
@@ -160,12 +163,23 @@ async function show(list,target){LASTSHOW=[list,target];
   const h=document.createElement('h2');h.textContent=(BOOK[x.id]?BOOK[x.id].n:x.n)+' '+x.c;out.append(h);let p;
   for(const v of j.chapter.content){
    if(v.type==='heading'){if(x.a||x.b)continue;const t=document.createElement('h3');t.textContent=verseText(v);out.append(t);p=null}
-   else if(v.type==='verse'){if((x.a&&v.number<x.a)||(x.b&&v.number>x.b))continue;if(!p){p=document.createElement('p');out.append(p)}const w=document.createElement('span'),n=document.createElement('sup');n.textContent=v.number;w.append(n,verseText(v)+' ');if(v.number===target)w.className='hit';p.append(w)}
+   else if(v.type==='verse'){if((x.a&&v.number<x.a)||(x.b&&v.number>x.b))continue;if(!p){p=document.createElement('p');out.append(p)}const w=document.createElement('span'),n=document.createElement('sup');n.textContent=v.number;w.append(n,verseText(v)+' ');Object.assign(w.dataset,{b:x.id,c:x.c,v:v.number});if(v.number===target)w.className='hit';p.append(w)}
   }
- }if(mine===token){box.replaceChildren(out);box.querySelector('.hit')?.scrollIntoView({block:'center'})}}
+ }if(mine===token){box.replaceChildren(out);where();box.querySelector('.hit')?.scrollIntoView({block:'center'})}}
  catch{if(mine===token)box.textContent='Texte indisponible. Connectez-vous à Internet puis réessayez, ou téléchargez la Bible dans les réglages (lecture hors connexion).'}
 }
 const load=()=>show(PLAN[sel]);
+/* Repère de lecture : livre, chapitre et verset situés sous la barre fixe */
+function where(){
+ const line=$('bar').getBoundingClientRect().bottom+40,box=$('text').getBoundingClientRect();let cur;
+ if(box.height&&box.bottom>line&&box.top<innerHeight)for(const w of $('text').querySelectorAll('span[data-v]')){
+  if(cur&&w.getClientRects()[0]?.top>line)break;cur=w}
+ const t=cur?(LANG==='en'?BN_EN[cur.dataset.b]:BOOK[cur.dataset.b].n)+' '+cur.dataset.c+' : '+cur.dataset.v:'';
+ if($('where').textContent!==t)$('where').textContent=t;
+ $('up').hidden=scrollY<300}
+let waiting;const track=()=>{if(!waiting)waiting=requestAnimationFrame(()=>{waiting=0;where()})};
+addEventListener('scroll',track,{passive:true});addEventListener('resize',track);addEventListener('click',track);
+$('up').onclick=()=>scrollTo({top:0,behavior:'smooth'});
 const mode=d=>{$('day').hidden=!d;$('mark').hidden=!d;$('back').hidden=d;$('mtop').hidden=$('mview').hidden=true};
 function go(i){mode(true);sel=clamp(i);draw();load()}
 const BOOK={};for(const x of CH){BOOK[x.id]??={n:x.n,max:0};BOOK[x.id].max=Math.max(BOOK[x.id].max,x.c)}
