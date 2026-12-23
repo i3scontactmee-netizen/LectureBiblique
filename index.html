@@ -76,9 +76,11 @@ body{padding-bottom:1.2rem}#foot{text-align:center;font-size:.75rem;opacity:.85;
 .off{margin-top:.6rem}.off>b{display:block;font-size:.85rem;margin-bottom:.2rem}.orow{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:.25rem 0;font-size:.82rem}.orow small{display:block;opacity:.8}.orow button{padding:.2rem .6rem;font-size:.78rem}#dlnote{margin:.2rem 0;font-size:.78rem;opacity:.85}
 #bar{align-items:center;z-index:5}#where{flex:1;min-width:0;text-align:center;font-weight:600;font-size:.9rem;line-height:1.2}
 #up{position:fixed;right:1rem;bottom:calc(5rem + env(safe-area-inset-bottom,0px));width:3rem;height:3rem;padding:0;border-radius:50%;font-size:1.5rem;background:transparent;border:2px solid var(--gold);color:var(--gold);opacity:.7;z-index:6}
+#bar #where{background:none;border:0;padding:.3rem 0}#text span[data-v]{cursor:pointer;scroll-margin-top:4.5rem}#text span.sel{background:var(--soft);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px}
+#selbar{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;gap:.4rem;align-items:center;justify-content:center;padding:.5rem .5rem calc(.5rem + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--gold)}
 </style></head><body>
 <header id="top"><b>Mon Plan de Lecture</b> <b class="gold">Biblique</b><small>Lire • Méditer • Grandir dans la foi</small></header>
-<div id="bar"><button id="me" aria-label="Mon compte" title="Mon compte">👤</button><span id="where"></span><button id="lang" aria-label="Langue / Language" title="Langue / Language"><span class="on">FR</span><span>EN</span></button><button id="gear" aria-label="Paramètres" title="Paramètres" onclick="var p=document.getElementById('params');p.hidden=!p.hidden"></button></div>
+<div id="bar"><button id="me" aria-label="Mon compte" title="Mon compte">👤</button><button id="where" aria-label="Choisir un passage" title="Choisir un passage">📖</button><button id="lang" aria-label="Langue / Language" title="Langue / Language"><span class="on">FR</span><span>EN</span></button><button id="gear" aria-label="Paramètres" title="Paramètres" onclick="var p=document.getElementById('params');p.hidden=!p.hidden"></button></div>
 <div id="params" hidden><details id="plans"><summary id="planname"></summary><div id="planlist"></div></details><div class="theme"><span>Taille du texte</span><span><button id="smaller" aria-label="Diminuer la taille du texte">A−</button> <button id="bigger" aria-label="Augmenter la taille du texte">A+</button></span></div><label>Début du programme <input type="date" id="start"></label><div class="theme"><span>Apparence</span><div id="theme" class="seg"><button data-t="auto">Auto</button><button data-t="light">Jour</button><button data-t="dark">Nuit</button></div></div><div class="off"><b>Bible hors connexion</b><div id="offl"></div></div></div>
 <p id="dlnote" hidden></p>
 <dialog id="dlg"><h2 id="dt"></h2><p id="dx"></p><p id="de"></p><p class="row"><button id="dno">Annuler</button><button id="dyes"></button></p></dialog>
@@ -108,6 +110,8 @@ body{padding-bottom:1.2rem}#foot{text-align:center;font-size:.75rem;opacity:.85;
 <div id="week"></div><div id="stats"></div></div>
 <div id="mtop" hidden></div><div id="text" aria-live="polite"></div><div id="mview" hidden></div><button id="mark"></button>
 <button id="up" hidden aria-label="Remonter en haut" title="Remonter en haut">↑</button>
+<dialog id="pdlg"><h2>Choisir un passage</h2><label>Livre<select id="pb"></select></label><label>Chapitre<select id="pc"></select></label><label>Verset (facultatif)<input id="pv" type="number" min="1"></label><p class="row"><button id="pno">Annuler</button><button id="pok">Ouvrir</button></p></dialog>
+<div id="selbar" hidden><b id="seln"></b><button id="selcopy">Copier</button><button id="selshare">Partager</button><button id="selx">Annuler</button></div>
 <footer id="foot">© 2026 · Version 1.1.0 · WhatsApp : <a href="https://wa.me/237699980773" target="_blank" rel="noopener">+237 6 99 98 07 73</a></footer>
 <script src="meditation-2027.js"></script>
 <script src="i18n.js"></script>
@@ -166,20 +170,44 @@ async function show(list,target){LASTSHOW=[list,target];
    if(v.type==='heading'){if(x.a||x.b)continue;const t=document.createElement('h3');t.textContent=verseText(v);out.append(t);p=null}
    else if(v.type==='verse'){if((x.a&&v.number<x.a)||(x.b&&v.number>x.b))continue;if(!p){p=document.createElement('p');out.append(p)}const w=document.createElement('span'),n=document.createElement('sup');n.textContent=v.number;w.append(n,verseText(v)+' ');Object.assign(w.dataset,{b:x.id,c:x.c,v:v.number});if(v.number===target)w.className='hit';p.append(w)}
   }
- }if(mine===token){box.replaceChildren(out);where();box.querySelector('.hit')?.scrollIntoView({block:'center'})}}
+ }if(mine===token){box.replaceChildren(out);where();selDraw();box.querySelector('.hit')?.scrollIntoView({block:'start'})}}
  catch{if(mine===token)box.textContent='Texte indisponible. Connectez-vous à Internet puis réessayez, ou téléchargez la Bible dans les réglages (lecture hors connexion).'}
 }
 const load=()=>show(PLAN[sel]);
 /* Repère de lecture : livre, chapitre et verset situés sous la barre fixe */
+let curRef={b:'GEN',c:1};
 function where(){
  const line=$('bar').getBoundingClientRect().bottom+40,box=$('text').getBoundingClientRect();let cur;
  if(box.height&&box.bottom>line&&box.top<innerHeight)for(const w of $('text').querySelectorAll('span[data-v]')){
   if(cur&&w.getClientRects()[0]?.top>line)break;cur=w}
- const t=cur?(LANG==='en'?BN_EN[cur.dataset.b]:BOOK[cur.dataset.b].n)+' '+cur.dataset.c+' : '+cur.dataset.v:'';
+ let t=cur?(LANG==='en'?BN_EN[cur.dataset.b]:BOOK[cur.dataset.b].n)+' '+cur.dataset.c+' : '+cur.dataset.v:'📖';
+ curRef=cur?{b:cur.dataset.b,c:+cur.dataset.c}:curRef;
  if($('where').textContent!==t)$('where').textContent=t;
  $('up').hidden=scrollY<300}
 let waiting;const track=()=>{if(!waiting)waiting=requestAnimationFrame(()=>{waiting=0;where()})};
 addEventListener('scroll',track,{passive:true});addEventListener('resize',track);addEventListener('click',track);
+/* Choix d'un passage en touchant la référence */
+const pchap=c=>{$('pc').replaceChildren(...Array.from({length:BOOK[$('pb').value].max},(_,i)=>new Option(i+1,i+1)));$('pc').value=c||1};
+$('where').onclick=()=>{const id=curRef.b,c=curRef.c;
+ $('pb').replaceChildren(...CANON.map(i=>new Option(LANG==='en'?BN_EN[i]:BOOK[i].n,i)));$('pb').value=id;pchap(c);$('pv').value='';$('pdlg').showModal()};
+$('pb').onchange=()=>pchap(1);$('pno').onclick=()=>$('pdlg').close();
+$('pok').onclick=()=>{$('pdlg').close();scrollTo(0,0);openRef($('pb').value,+$('pc').value,+$('pv').value)};
+/* Sélection de versets */
+const picked=()=>[...$('text').querySelectorAll('span.sel')];
+function selDraw(){const n=picked().length;$('selbar').hidden=!n;$('seln').textContent=n+(LANG==='en'?' verse(s)':' verset(s)')}
+function selText(){const g=new Map();for(const w of picked()){const k=w.dataset.b+' '+w.dataset.c;if(!g.has(k))g.set(k,[]);g.get(k).push(w)}
+ return [...g.values()].map(l=>{const d=l[0].dataset,runs=[];for(const w of l){const v=+w.dataset.v,r=runs[runs.length-1];if(r&&r[1]+1===v)r[1]=v;else runs.push([v,v])}
+  return (LANG==='en'?BN_EN[d.b]:BOOK[d.b].n)+' '+d.c+':'+runs.map(([a,b])=>a===b?a:a+'-'+b).join(', ')+'\n'+l.map(w=>w.dataset.v+' '+w.lastChild.textContent.trim()).join('\n')}).join('\n\n')}
+$('text').onclick=e=>{const w=e.target.closest('span[data-v]');if(w){w.classList.toggle('sel');selDraw()}};
+$('selx').onclick=()=>{picked().forEach(w=>w.classList.remove('sel'));selDraw()};
+const copy=async()=>{try{await navigator.clipboard.writeText(selText());$('seln').textContent=trs('Copié')}catch{$('seln').textContent=trs('Copie impossible')}};
+$('selcopy').onclick=copy;$('selshare').onclick=()=>navigator.share?navigator.share({text:selText()}).catch(()=>{}):copy();
+/* Fermeture des panneaux après 5 secondes d'inactivité */
+let idle;function rest(){clearTimeout(idle);idle=setTimeout(()=>{
+ const a=document.activeElement;if(document.querySelector('dialog[open]')||a?.matches('input,select,textarea'))return rest();
+ $('params').hidden=true;for(const i of['plans','med','chal','search'])$(i).open=false},5000)}
+for(const t of['pointerdown','pointermove','keydown','input','change','scroll','touchmove','wheel','click'])addEventListener(t,rest,{passive:true,capture:true});
+rest();
 $('up').onclick=()=>scrollTo({top:0,behavior:'smooth'});
 const mode=d=>{$('day').hidden=!d;$('mark').hidden=!d;$('back').hidden=d;$('mtop').hidden=$('mview').hidden=true};
 function go(i){mode(true);sel=clamp(i);draw();load()}
