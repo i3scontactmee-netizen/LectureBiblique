@@ -24,6 +24,17 @@ const W=[
 ['N’aie pas peur',2,[['MRK 4 37-38','La tempête','Que faisait Jésus ?'],['MRK 4 39','Le calme','Qu’a fait le vent ?'],['MRK 4 40','La foi','De quoi avaient-ils peur ?'],['MAT 14 27','C’est moi','Qu’a dit Jésus ?'],['MAT 14 30-31','Pierre et l’eau','Qui a aidé Pierre ?']],['Prier quand j’ai peur','Rassurer un plus petit','Raconter ma peur à un adulte de confiance'],'Même dans la tempête, Jésus est là. On peut lui faire confiance quand on a peur.'],
 ['Tu comptes beaucoup',3,[['LUK 15 4','Une brebis perdue','Combien de brebis avait le berger ?'],['LUK 15 5-6','Retrouvée !','Le berger est-il content ?'],['LUK 15 20','Le père attend','Qu’a fait le père ?'],['JHN 10 11','Le bon berger','Qui est le bon berger ?'],['MRK 10 14','Les enfants','Jésus aime-t-il les enfants ?']],['Pardonner à quelqu’un','Demander pardon','Accueillir un nouveau camarade'],'Chacun compte pour Dieu. Comme un bon berger, Jésus cherche et accueille.'],
 ['Jésus est vivant',4,[['MAT 21 9','Jésus entre à Jérusalem','Que criait la foule ?'],['LUK 22 19','Le dernier repas','Qu’a partagé Jésus ?'],['LUK 23 33-34','La croix','Jésus a-t-il pardonné ?'],['MAT 28 5-6','Le tombeau vide','Jésus était-il dans le tombeau ?'],['MAT 28 19-20','La mission','Jésus est-il avec nous ?']],['Annoncer une bonne nouvelle','Pardonner comme Jésus','Remercier Jésus pour son amour'],'Jésus est mort puis ressuscité. Il est vivant et il reste avec nous tous les jours.']];
+/* Textes anglais, dans le même ordre que W : [thème, [titre, question] x5, [actions], résumé] */
+const E=[
+['Jesus comes into the world',[['An angel speaks to Mary','Who spoke to Mary?'],['Joseph trusts God','What name should the baby have?'],['Jesus is born','Where was Jesus laid?'],['The shepherds','Who heard the good news?'],['The wise men','What did they give Jesus?']],['Thank someone in my family','Give a drawing to a friend','Say thank you to God every evening'],'God kept his promise: Jesus was born. The shepherds and the wise men came to see him with joy.'],
+['Jesus grows up',[['Jesus gets bigger','Was Jesus once a child?'],['The feast in Jerusalem','How old was Jesus?'],['In the temple','What was Jesus doing?'],['Jesus obeys','Whom did he obey?'],['Growing in wisdom','Are you growing too?']],['Obey without complaining','Help tidy the house','Ask a question to learn'],'Jesus grew up like you. He listened, asked questions and obeyed his parents.'],
+['Baptism and the desert',[['John prepares the way','What was this man’s name?'],['Jesus comes to John','In which river?'],['My beloved Son','What does the voice from heaven say?'],['The first test','Did Jesus say yes to evil?'],['Jesus stays faithful','Who came to serve him?']],['Say no to doing something silly','Learn a verse by heart','Tell the truth even when it is hard'],'Jesus was baptised. Then he refused to do wrong, leaning on God’s Word.'],
+['Follow me',[['Two fishermen','What was their job?'],['James and John','Did they follow Jesus?'],['Full nets','What was in the nets?'],['Matthew gets up','What did Jesus say to Matthew?'],['Friends','What does Jesus call his disciples?']],['Invite a lonely child to play','Share my snack','Tell a friend about Jesus'],'Jesus called ordinary people to follow him. He calls you to be his friend too.'],
+['How to live',[['Making peace','Who is happy?'],['Shine','What should others see?'],['Pray','Whom do we talk to?'],['God takes care','Who feeds the birds?'],['The golden rule','How do you want to be treated?']],['Make peace after a quarrel','Help without being asked','Pray every morning'],'Jesus teaches us to make peace, to pray, not to worry too much and to treat others well.'],
+['Do not be afraid',[['The storm','What was Jesus doing?'],['The calm','What did the wind do?'],['Faith','What were they afraid of?'],['It is I','What did Jesus say?'],['Peter and the water','Who helped Peter?']],['Pray when I am afraid','Comfort a younger child','Tell a trusted adult about my fear'],'Even in the storm, Jesus is there. We can trust him when we are afraid.'],
+['You matter a lot',[['A lost sheep','How many sheep did the shepherd have?'],['Found!','Is the shepherd happy?'],['The father waits','What did the father do?'],['The good shepherd','Who is the good shepherd?'],['The children','Does Jesus love children?']],['Forgive someone','Say sorry','Welcome a new classmate'],'Everyone matters to God. Like a good shepherd, Jesus looks for us and welcomes us.'],
+['Jesus is alive',[['Jesus enters Jerusalem','What did the crowd shout?'],['The last supper','What did Jesus share?'],['The cross','Did Jesus forgive?'],['The empty tomb','Was Jesus in the tomb?'],['The mission','Is Jesus with us?']],['Share a piece of good news','Forgive like Jesus','Thank Jesus for his love'],'Jesus died and rose again. He is alive and stays with us every day.']];
+const T=(fr,en)=>LANG==='en'?en:fr;
 const N=52,monday=n=>n-((new Date(n*864e5).getUTCDay()+6)%7);
 let K=S.kid=S.kid||{ch:{},ans:{}},week=0,dnum=0;
 const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(cls)e.className=cls;return e};
@@ -33,25 +44,26 @@ const tools=$('smaller').parentNode,home=tools.parentNode,hd=el('div','', 'head'
 function today_(){const t=today(),w=Math.floor((monday(t)-K.start)/7);week=Math.max(0,Math.min(N-1,w));dnum=w<0?0:Math.min(5,t-monday(t))}
 function mode_(on){K.on=on;save();document.body.classList.toggle('kid',on);
  if(on){if(K.start===undefined){K.start=monday(today());save()}today_();draw();sec.querySelector('.head').append(tools)}else hd.append(tools)}
-async function verses(ref,box){const [id,c,r]=ref.split(' '),[a,z=a]=r.split('-').map(Number),name=BOOK[id].n+' '+c+':'+r;
+async function verses(ref,box){const [id,c,r]=ref.split(' '),[a,z=a]=r.split('-').map(Number),name=(LANG==='en'?BN_EN[id]:BOOK[id].n)+' '+c+':'+r;
  box.textContent='…';try{const j=await chapterJson({id,c:+c});const t=j.chapter.content.filter(v=>v.type==='verse'&&v.number>=a&&v.number<=z).map(verseText).join(' ');box.replaceChildren(t,el('cite',name))}
- catch(e){box.textContent=name+' : connectez-vous à Internet pour afficher le texte.'}}
+ catch(e){box.textContent=name+T(' : connectez-vous à Internet pour afficher le texte.',': go online to show the text.')}}
 function draw(){
- const w=W[week],head=el('div','','head'),nav=el('p','','row'),days=el('p','','row'),out=[];
- head.append(el('h1','Enfant : semaine '+(week+1)+' sur '+N),tools);
- const p=btn('Semaine précédente',()=>{week--;dnum=0;draw()}),n=btn('Semaine suivante',()=>{week++;dnum=0;draw()});p.disabled=!week;n.disabled=week===N-1;nav.append(p,n);out.push(head,nav);
- if(!w){out.push(el('p','Cette semaine est en préparation.'));return sec.replaceChildren(...out)}
- ['L','M','M','J','V','S'].forEach((l,i)=>days.append(btn(l,()=>{dnum=i;draw()},i===dnum)));
+ const f=W[week],e=E[week],w=f&&(LANG==='en'?[e[0],f[1],f[2].map((d,i)=>[d[0],...e[1][i]]),e[2],e[3]]:f),head=el('div','','head'),nav=el('p','','row'),days=el('p','','row'),out=[];
+ head.append(el('h1',T('Enfant : semaine ','Kids: week ')+(week+1)+T(' sur ',' of ')+N),tools);
+ const p=btn(T('Semaine précédente','Previous week'),()=>{week--;dnum=0;draw()}),n=btn(T('Semaine suivante','Next week'),()=>{week++;dnum=0;draw()});p.disabled=!week;n.disabled=week===N-1;nav.append(p,n);out.push(head,nav);
+ if(!w){out.push(el('p',T('Cette semaine est en préparation.','This week is being prepared.')));return sec.replaceChildren(...out)}
+ T('LMMJVS','MTWTFS').split('').forEach((l,i)=>days.append(btn(l,()=>{dnum=i;draw()},i===dnum)));
  const art=el('div');art.innerHTML=`<svg viewBox="0 0 400 300" role="img" aria-label="${w[0]}">${SCENE[w[1]]()}</svg>`;
  out.push(el('h2',w[0]),days,art);
- if(dnum<5){const [ref,t,q]=w[2][dnum],v=el('blockquote');verses(ref,v);out.push(el('h3',t),v,el('h3','À toi de réfléchir'),el('p',q))}
+ if(dnum<5){const [ref,t,q]=w[2][dnum],v=el('blockquote');verses(ref,v);out.push(el('h3',t),v,el('h3',T('À toi de réfléchir','Think about it')),el('p',q))}
  else{const last=week?K.ch[week-1]:undefined;
-  if(last!==undefined){const r=el('p','','row');for(const a of['Oui','Non','Un peu'])r.append(btn(a,()=>{K.ans[week]=a;save();draw()},K.ans[week]===a));
-   out.push(el('h3','As-tu fait ce que tu avais choisi ?'),el('p','« '+W[week-1][3][last]+' »'),r);if(!K.ans[week])return sec.replaceChildren(...out)}
-  out.push(el('h3','Résumé de la semaine'),el('p',w[4]))}
+  if(last!==undefined){const r=el('p','','row');for(const[a,en]of[['Oui','Yes'],['Non','No'],['Un peu','A little']])r.append(btn(T(a,en),()=>{K.ans[week]=a;save();draw()},K.ans[week]===a));
+   out.push(el('h3',T('As-tu fait ce que tu avais choisi ?','Did you do what you chose?')),el('p','« '+T(W[week-1][3][last],E[week-1][2][last])+' »'),r);if(!K.ans[week])return sec.replaceChildren(...out)}
+  out.push(el('h3',T('Résumé de la semaine','Summary of the week')),el('p',w[4]))}
  const acts=el('div','','acts');w[3].forEach((a,i)=>acts.append(btn((K.ch[week]===i?'✓ ':'')+a,()=>{K.ch[week]=i;save();draw()},K.ch[week]===i)));
- out.push(el('h3','Ce que je dois faire'),el('p','Choisis une action pour la semaine prochaine.'),acts);sec.replaceChildren(...out)}
-$('planlist').after(btn('Programme Enfant (7 à 11 ans)',()=>{mode_(true);$('params').hidden=true}));
+ out.push(el('h3',T('Ce que je dois faire','What I will do')),el('p',T('Choisis une action pour la semaine prochaine.','Choose one action for next week.')),acts);sec.replaceChildren(...out)}
+const kb=btn('',()=>{mode_(true);$('params').hidden=true});const label=()=>{kb.textContent=T('Programme Enfant (7 à 11 ans)','Kids’ plan (ages 7 to 11)')};label();$('planlist').after(kb);
+$('lang').addEventListener('click',()=>setTimeout(()=>{label();if(K.on){draw();sec.querySelector('.head').append(tools)}}));
 $('planlist').addEventListener('click',()=>mode_(false));
 
 /* Mémo : notes enregistrées sur l'appareil, par compte */
@@ -68,7 +80,7 @@ $('nq').oninput=list;memo.addEventListener('toggle',list);$('adlg').addEventList
 
 /* Boutons Fermer et un seul panneau ouvert */
 const P_=['med','memo','chal','search'];
-for(const i of P_){$(i).append(btn('Fermer',()=>{$(i).open=false}));$(i).addEventListener('toggle',()=>{if($(i).open)for(const j of P_)if(j!==i)$(j).open=false})}
+for(const i of P_){const x=btn('Fermer',()=>{$(i).open=false});x.className='close';$(i).append(x);$(i).addEventListener('toggle',()=>{if($(i).open)for(const j of P_)if(j!==i)$(j).open=false})}
 $('params').append(btn('Fermer',()=>{$('params').hidden=true}));
 if(K.on)mode_(true);
 })();
