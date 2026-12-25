@@ -80,6 +80,11 @@ body{padding-bottom:1.2rem}#foot{text-align:center;font-size:.75rem;opacity:.85;
 #selbar{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;gap:.4rem;align-items:center;justify-content:center;padding:.5rem .5rem calc(.5rem + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--gold)}
 #tabs{display:flex;flex-wrap:wrap;gap:.35rem;align-items:flex-start}#tabs>details{flex:1 1 0;min-width:0;box-sizing:border-box}#tabs>details[open]{order:1;flex-basis:100%}
 #tabs>details:not([open])>summary{display:flex;justify-content:center;align-items:center;gap:.3rem;font-size:.85rem;white-space:nowrap}#tabs>details:not([open])>summary::after{display:none}#tabs>details:not([open]){padding-left:.25rem;padding-right:.25rem}
+.head{display:flex;justify-content:space-between;align-items:center;gap:.5rem}.head button{padding:.3rem .55rem}.head>span{white-space:nowrap;flex-shrink:0}.head h1{font-size:1.3rem}#day .head h1{flex:1}
+body.kid #day,body.kid #text,body.kid #mtop,body.kid #back{display:none}body:not(.kid) #kids{display:none}
+#kids svg{width:100%;height:auto;border-radius:1rem}#kids cite{display:block;font-size:.85rem}#kids .row{flex-wrap:wrap}.acts button{display:block;width:100%;margin:.4rem 0;text-align:left}[aria-current=true]{outline:3px solid var(--gold)}
+#memo input,#memo select,#memo textarea{display:block;width:100%;box-sizing:border-box;margin:.4rem 0;font:inherit}#memo article{border-top:1px solid var(--gold);padding-top:.5rem}#memo article small{display:block}#memo article p{white-space:pre-wrap}
+#tabs>details:not([open])>summary{font-size:.78rem}#tabs>details:not([open])>summary::before{display:none}
 </style></head><body>
 <header id="top"><b>Mon Plan de Lecture</b> <b class="gold">Biblique</b><small>Lire • Méditer • Grandir dans la foi</small></header>
 <div id="bar"><button id="me" aria-label="Mon compte" title="Mon compte">👤</button><button id="where" aria-label="Choisir un passage" title="Choisir un passage">📖</button><button id="lang" aria-label="Langue / Language" title="Langue / Language"><span class="on">FR</span><span>EN</span></button><button id="gear" aria-label="Paramètres" title="Paramètres" onclick="var p=document.getElementById('params');p.hidden=!p.hidden"></button></div>
@@ -204,13 +209,6 @@ $('text').onclick=e=>{const w=e.target.closest('span[data-v]');if(w){w.classList
 $('selx').onclick=()=>{picked().forEach(w=>w.classList.remove('sel'));selDraw()};
 const copy=async()=>{try{await navigator.clipboard.writeText(selText());$('seln').textContent=trs('Copié')}catch{$('seln').textContent=trs('Copie impossible')}};
 $('selcopy').onclick=copy;$('selshare').onclick=()=>navigator.share?navigator.share({text:selText()}).catch(()=>{}):copy();
-/* Fermeture des panneaux après 5 secondes d'inactivité */
-for(const i of['med','chal','search'])$(i).addEventListener('toggle',()=>{if($(i).open)for(const j of['med','chal','search'])if(j!==i)$(j).open=false});
-let idle;function rest(){clearTimeout(idle);idle=setTimeout(()=>{
- const a=document.activeElement;if(document.querySelector('dialog[open]')||a?.matches('input,select,textarea'))return rest();
- $('params').hidden=true;for(const i of['plans','med','chal','search'])$(i).open=false},5000)}
-for(const t of['pointerdown','pointermove','keydown','input','change','scroll','touchmove','wheel','click'])addEventListener(t,rest,{passive:true,capture:true});
-rest();
 $('up').onclick=()=>scrollTo({top:0,behavior:'smooth'});
 const mode=d=>{$('day').hidden=!d;$('mark').hidden=!d;$('back').hidden=d;$('mtop').hidden=$('mview').hidden=true};
 function go(i){mode(true);sel=clamp(i);draw();load()}
@@ -242,7 +240,7 @@ $('find').onclick=async()=>{
  }catch{info.textContent='Recherche impossible. Connectez-vous à Internet pour le premier téléchargement.'}
 };
 $('q').onkeydown=e=>{if(e.key==='Enter')$('find').click()};
-const size=d=>{S.size=Math.min(2.2,Math.max(.9,(S.size||1.15)+d));$('text').style.fontSize=$('results').style.fontSize=S.size+'rem';save()};
+const size=d=>{S.size=Math.min(2.2,Math.max(.9,(S.size||1.15)+d));$('text').style.fontSize=$('results').style.fontSize=S.size+'rem';const k=$('kids');if(k)k.style.fontSize=S.size+'rem';save()};
 $('smaller').onclick=()=>size(-.15);$('bigger').onclick=()=>size(.15);size(0);
 $('prev').onclick=()=>go(sel-1);$('next').onclick=()=>go(sel+1);
 $('mark').onclick=()=>{if(sel in S.done)delete S.done[sel];else S.done[sel]=today();save();draw()};
@@ -481,4 +479,5 @@ mark(cur());
 b.forEach(function(x){x.onclick=function(){var t=x.dataset.t;if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
 try{S.theme=t==='auto'?undefined:t;save()}catch(e){try{var o=JSON.parse(localStorage.bible||'{}');if(t==='auto')delete o.theme;else o.theme=t;localStorage.bible=JSON.stringify(o)}catch(e2){}}mark(t)}})})();
 </script>
+<script src="extras.js"></script>
 </body></html>
