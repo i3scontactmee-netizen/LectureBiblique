@@ -62,7 +62,7 @@ function draw(){
   out.push(el('h3',T('Résumé de la semaine','Summary of the week')),el('p',w[4]))}
  const acts=el('div','','acts');w[3].forEach((a,i)=>acts.append(btn((K.ch[week]===i?'✓ ':'')+a,()=>{K.ch[week]=i;save();draw()},K.ch[week]===i)));
  out.push(el('h3',T('Ce que je dois faire','What I will do')),el('p',T('Choisis une action pour la semaine prochaine.','Choose one action for next week.')),acts);sec.replaceChildren(...out)}
-const kb=btn('',()=>{mode_(true);$('params').hidden=true});const label=()=>{kb.textContent=T('Programme Enfant (7 à 11 ans)','Kids’ plan (ages 7 to 11)')};label();$('planlist').after(kb);
+const kb=btn('',()=>mode_(true));kb.id='kidbtn';window.kidMode=mode_;const label=()=>{kb.textContent=T('Programme Enfant (7 à 11 ans)','Kids’ plan (ages 7 to 11)')};label();$('planlist').after(kb);
 $('lang').addEventListener('click',()=>setTimeout(()=>{label();if(K.on){draw();sec.querySelector('.head').append(tools)}}));
 $('planlist').addEventListener('click',()=>mode_(false));
 
@@ -77,6 +77,14 @@ function list(){const ok=!!S.acct;$('mform').hidden=!ok;$('nmsg').replaceChildre
 $('nsave').onclick=()=>{const b=$('nb').value.trim();if(!b)return;const l=notes(),i=l.indexOf(edit);if(i>=0)l.splice(i,1);
  l.unshift({t:$('nt').value.trim()||'Sans titre',c:$('ncat').value,b,d:new Date().toLocaleDateString('fr-FR')});edit=null;$('nt').value=$('nb').value='';save();list()};
 $('nq').oninput=list;memo.addEventListener('toggle',list);$('adlg').addEventListener('close',list);
+
+/* Sauvegarde et restauration des notes */
+const tools_=el('div'),file=el('input');tools_.id='mtools';file.type='file';file.accept='.json,application/json';file.hidden=true;
+const bk=btn('Sauvegarder mes notes',()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(notes())],{type:'application/json'}));a.download='mes-memos.json';document.body.append(a);a.click();a.remove()});
+tools_.append(bk,btn('Restaurer',()=>file.click()),file);$('mform').append(tools_);
+file.onchange=()=>{const r=new FileReader();r.onload=()=>{try{const l=notes(),has=new Set(l.map(x=>x.t+x.b));
+ for(const x of JSON.parse(r.result))if(x&&['t','c','d','b'].every(k=>typeof x[k]==='string')&&!has.has(x.t+x.b))l.push({t:x.t.slice(0,60),c:x.c,d:x.d,b:x.b.slice(0,2000)});save();list()}catch(e){alert('Fichier non reconnu.')}};
+ if(file.files[0])r.readAsText(file.files[0]);file.value=''};
 
 /* Boutons Fermer et un seul panneau ouvert */
 const P_=['med','memo','chal','search'];

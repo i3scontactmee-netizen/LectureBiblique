@@ -1,6 +1,6 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b3a8c">
-<title>Mon Plan de Lecture Biblique</title><script>try{var t=JSON.parse(localStorage.bible).theme;if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<title>Mon Plan de Lecture Biblique</title><script>try{var t=JSON.parse(localStorage.bible).theme;if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-icon.png"><link rel="icon" href="icon-192.png">
 <style>
 :root{color-scheme:light;--bg:#f2f6fc;--card:#fff;--ink:#13213f;--head:#0b3a8c;--band:#0b3a8c;--soft:#e4eaf6;--line:#d9e1f1;--gold:#b87d00;--gf:#f3b83a;--gs:#fdf0c4;--ok:#1f7a54;--i-cal:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E");--i-hands:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3c-3 3-5 7-5 11v4l5 3 5-3v-4c0-4-2-8-5-11z'/%3E%3Cpath d='M12 3v18'/%3E%3C/svg%3E");--i-trophy:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4h10v5a5 5 0 0 1-10 0V4z'/%3E%3Cpath d='M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11M12 14v4M8.5 20.5h7'/%3E%3C/svg%3E");--i-search:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4.5 4.5'/%3E%3C/svg%3E");--i-chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");--i-set:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h10M18 7h2M4 12h4M12 12h8M4 17h10M18 17h2'/%3E%3Ccircle cx='16' cy='7' r='2'/%3E%3Ccircle cx='10' cy='12' r='2'/%3E%3Ccircle cx='16' cy='17' r='2'/%3E%3C/svg%3E");--i-book:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13C17 4 14 4.5 12 6z'/%3E%3Cpath d='M12 6v13'/%3E%3C/svg%3E");}
 :root[data-theme=dark]{color-scheme:dark;--bg:#0d1427;--card:#161f38;--ink:#e8ecf8;--head:#9db8f5;--band:#1b4297;--soft:#243153;--line:#2a3860;--gold:#f0b83c;--gf:#f0b83c;--gs:#4a3d17;--ok:#5fcf9d}
@@ -89,7 +89,8 @@ body.kid #day,body.kid #text,body.kid #mtop,body.kid #back{display:none}body:not
 #kids svg{width:100%;height:auto;border-radius:1rem}#kids cite{display:block;font-size:.85rem}#kids .row{flex-wrap:wrap}.acts button{display:block;width:100%;margin:.4rem 0;text-align:left}[aria-current=true]{outline:3px solid var(--gold)}
 #memo input,#memo select,#memo textarea{display:block;width:100%;box-sizing:border-box;margin:.4rem 0;font:inherit}#memo article{border-top:1px solid var(--gold);padding-top:.5rem}#memo article small{display:block}#memo article p{white-space:pre-wrap}
 #tabs>details:not([open])>summary{font-size:.78rem}#tabs>details:not([open])>summary::before{display:none}
-</style></head><body>
+</style><link rel="stylesheet" href="design.css">
+</head><body>
 <header id="top"><b>Mon Plan de Lecture</b> <b class="gold">Biblique</b><small>Lire • Méditer • Grandir dans la foi</small></header>
 <div id="bar"><button id="me" aria-label="Mon compte" title="Mon compte">👤</button><button id="where" aria-label="Choisir un passage" title="Choisir un passage">📖</button><button id="lang" aria-label="Langue / Language" title="Langue / Language"><span class="on">FR</span><span>EN</span></button><button id="gear" aria-label="Paramètres" title="Paramètres" onclick="var p=document.getElementById('params');p.hidden=!p.hidden"></button></div>
 <div id="params" hidden><details id="plans"><summary id="planname"></summary><div id="planlist"></div></details><div class="theme"><span>Taille du texte</span><span><button id="smaller" aria-label="Diminuer la taille du texte">A−</button> <button id="bigger" aria-label="Augmenter la taille du texte">A+</button></span></div><label>Début du programme <input type="date" id="start"></label><div class="theme"><span>Apparence</span><div id="theme" class="seg"><button data-t="auto">Auto</button><button data-t="light">Jour</button><button data-t="dark">Nuit</button></div></div><div class="off"><b>Bible hors connexion</b><div id="offl"></div></div></div>
@@ -149,6 +150,7 @@ const day=(y,m,d)=>Date.UTC(y,m,d)/864e5;
 const today=()=>{const d=new Date();return day(d.getFullYear(),d.getMonth(),d.getDate())};
 const parse=s=>{const[y,m,d]=s.split('-').map(Number);return day(y,m-1,d)};
 const fmt=e=>new Date(e*864e5).toLocaleDateString(LANG==='en'?'en-GB':'fr-FR',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'});
+const court=e=>new Date(e*864e5).toLocaleDateString(LANG==='en'?'en-GB':'fr-FR',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short'}).replace(/[.,]/g,'');
 let S={start:'2027-01-01',done:{}},FIRST=true;try{FIRST=!localStorage.bible;S=JSON.parse(localStorage.bible)||S}catch{}
 S.plan=NAMES[S.plan]?S.plan:'chrono';let PLAN=build(S.plan);
 const save=()=>{try{localStorage.bible=JSON.stringify(S)}catch{}};
@@ -165,7 +167,7 @@ function stats(name,from,to,ic){
 function draw(){
  const st=parse(S.start),t=today(),d=new Date(t*864e5),mon=t-(d.getUTCDay()+6)%7;
  $('title').textContent=`Jour ${sel+1} sur ${PLAN.length}`;
- {const r=$('ref'),b=document.createElement('b');r.textContent=fmt(st+sel)+' : ';b.textContent=label(PLAN[sel]);r.append(b)}
+ {const r=$('ref'),b=document.createElement('b');r.textContent=court(st+sel)+' : ';b.textContent=label(PLAN[sel]);r.append(b)}
  $('stats').innerHTML=stats('Cette semaine',mon,mon+6,'book')+stats('Ce mois',day(d.getUTCFullYear(),d.getUTCMonth(),1),day(d.getUTCFullYear(),d.getUTCMonth()+1,0),'cal');
  $('week').replaceChildren(...[...(LANG==='en'?'MTWTFSS':'LMMJVSD')].map((l,k)=>{const i=mon+k-st,b=document.createElement('button');b.textContent=l;b.disabled=i<0||i>=PLAN.length;b.className=(i in S.done?'done ':'')+(i===sel?'sel':'');b.onclick=()=>go(i);return b}));
  const m=$('mark');m.disabled=st+sel>t;
@@ -410,7 +412,7 @@ if(typeof MED2027 !== 'undefined' && Array.isArray(MED2027) && MED2027.length){
   const pct=(a,b)=>{let n=0,k=0;for(const x of MD)if(x.e>=a&&x.e<=b){n++;if(done.has(iso(x.e)))k++}return n?Math.round(100*k/n)+' %':'—'};
   $('mdate').value=iso(e.e);
   $('mnote').textContent=t<MD[0].e?'La méditation commence à la date choisie.':t>MD[364].e?'Les 365 jours sont terminés. Choisissez une nouvelle date de début.':'';
-  $('mhead').replaceChildren(el('h3',fmt(e.e)+(SP[e.e]&&e.e===e.o?' ('+trs(SP[e.e])+')':'')),el('p',(LANG==='en'?'Month ':'Mois ')+(e.m+1)+' : '+trs(MED2027[e.m].t)),el('p',(LANG==='en'?'Week from '+fmt(e.ws)+' to '+fmt(e.we):'Semaine du '+fmt(e.ws)+' au '+fmt(e.we))+' : '+trs(e.wt)),el('p','Passage : '+refLabel(p)));
+  $('mhead').replaceChildren(el('h3',fmt(e.e)+(SP[e.e]&&e.e===e.o?' ('+trs(SP[e.e])+')':'')),...[['mth',(LANG==='en'?'Month ':'Mois ')+(e.m+1)+' : '+trs(MED2027[e.m].t)],['wk',(LANG==='en'?'From '+court(e.ws)+' to '+court(e.we):'Du '+court(e.ws)+' au '+court(e.we))+' : '+trs(e.wt)],['ps','Passage : '+refLabel(p)]].map(([c,t])=>{const q=el('p',t);q.className=c;return q}));
   $('mmeth').textContent='Ma méthode : '+(S.med.method&&METH[S.med.method]?METH[S.med.method].n:'à choisir');
   $('mbtns').replaceChildren(...Object.keys(METH).map(id=>{const b=el('button',METH[id].n);b.className='result'+(id===S.med.method?' cur':'');b.onclick=()=>askMethod(id);return b}));
   $('mstat').textContent=`Jours médités : ${pct(mon,mon+6)} cette semaine, ${pct(day(y,mo,1),day(y,mo+1,0))} ce mois.`;renderJ2();
@@ -485,4 +487,5 @@ b.forEach(function(x){x.onclick=function(){var t=x.dataset.t;if(t==='auto')delet
 try{S.theme=t==='auto'?undefined:t;save()}catch(e){try{var o=JSON.parse(localStorage.bible||'{}');if(t==='auto')delete o.theme;else o.theme=t;localStorage.bible=JSON.stringify(o)}catch(e2){}}mark(t)}})})();
 </script>
 <script src="extras.js"></script>
+<script src="design.js"></script>
 </body></html>
