@@ -83,4 +83,18 @@ const P_=['med','memo','chal','search'];
 for(const i of P_){const x=btn('Fermer',()=>{$(i).open=false});x.className='close';$(i).append(x);$(i).addEventListener('toggle',()=>{if($(i).open)for(const j of P_)if(j!==i)$(j).open=false})}
 $('params').append(btn('Fermer',()=>{$('params').hidden=true}));
 if(K.on)mode_(true);
+
+/* Bouton d'installation de l'application */
+const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(!installed){
+ let ask;const ib=btn('',null),help=el('p'),box=el('div');box.id='install';help.hidden=true;box.append(ib,help);$('tabs').before(box);
+ const txt=()=>{ib.textContent=T('📲 Installer l’application','📲 Install the app');
+  help.textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)
+  ?T('Ouvrez ce site dans Safari, touchez Partager puis « Sur l’écran d’accueil ».','Open this site in Safari, tap Share, then “Add to Home Screen”.')
+  :T('Ouvrez le menu ⋮ du navigateur puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ». Si vous venez de WhatsApp ou Facebook, ouvrez d’abord le site dans Chrome.','Open the browser menu ⋮ and choose “Install app” or “Add to Home screen”. If you came from WhatsApp or Facebook, open the site in Chrome first.')};
+ txt();$('lang').addEventListener('click',()=>setTimeout(txt));
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
+ addEventListener('appinstalled',()=>{box.hidden=true});
+ ib.onclick=()=>{if(ask){ask.prompt();ask=null}else help.hidden=!help.hidden};
+}
 })();
