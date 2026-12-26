@@ -17,7 +17,7 @@ progress{width:100%;accent-color:var(--gold)}#text{font-size:1.15rem;line-height
 select,#search input{font:inherit;padding:.55rem;border-radius:.6rem;border:1px solid var(--soft);background:var(--bg);color:var(--ink);max-width:100%}
 summary{cursor:pointer;padding:.5rem 0;font-weight:600}.result{display:block;width:100%;text-align:left;margin:.4rem 0}.hit{background:var(--soft);border-bottom:2px solid var(--gold)}
 #search .row>*{flex:1 1 8rem;min-width:0}#text h2{font-size:1.3em}
-dialog{background:var(--bg);color:var(--ink);border:1px solid var(--soft);border-radius:1rem;max-width:min(32rem,90vw)}dialog::backdrop{background:#0008}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--soft);border-radius:1rem;max-width:90vw;max-width:min(32rem,90vw)}dialog::backdrop{background:#0008}
 #planlist button{display:block;width:100%;text-align:left;margin:.3rem 0}#planlist .cur{border:2px solid var(--gold)}
 body{padding-bottom:4.5rem}#pickbar{position:fixed;left:0;right:0;bottom:0;padding:.6rem;background:var(--bg);border-top:1px solid var(--soft)}
 #pickbar button,#msave{width:100%;background:var(--head);color:var(--bg)}#msave{margin:1rem 0}.pk{background:var(--soft)}
@@ -124,6 +124,7 @@ body.kid #day,body.kid #text,body.kid #mtop,body.kid #back{display:none}body:not
 <div id="selbar" hidden><b id="seln"></b><button id="selcopy">Copier</button><button id="selshare">Partager</button><button id="selx">Annuler</button></div>
 <footer id="foot">© 2026 · Version 1.1.0 · WhatsApp : <a href="https://wa.me/237699980773" target="_blank" rel="noopener">+237 6 99 98 07 73</a></footer>
 <script src="meditation-2027.js"></script>
+<script src="compat.js"></script>
 <script src="i18n.js"></script>
 <script>
 const ORDER="GEN Genèse 1-11,JOB Job 1-42,GEN Genèse 12-50,EXO Exode 1-40,LEV Lévitique 1-27,NUM Nombres 1-36,DEU Deutéronome 1-34,JOS Josué 1-24,JDG Juges 1-21,RUT Ruth 1-4,1SA 1_Samuel 1-31,2SA 2_Samuel 1-24,1CH 1_Chroniques 1-29,PSA Psaumes 1-150,1KI 1_Rois 1-11,PRO Proverbes 1-31,ECC Ecclésiaste 1-12,SNG Cantique 1-8,2CH 2_Chroniques 1-9,1KI 1_Rois 12-22,2CH 2_Chroniques 10-20,OBA Abdias 1-1,JOL Joël 1-3,2KI 2_Rois 1-14,JON Jonas 1-4,AMO Amos 1-9,HOS Osée 1-14,2CH 2_Chroniques 21-26,ISA Ésaïe 1-66,MIC Michée 1-7,2KI 2_Rois 15-20,2CH 2_Chroniques 27-32,NAM Nahum 1-3,ZEP Sophonie 1-3,HAB Habacuc 1-3,JER Jérémie 1-52,2KI 2_Rois 21-25,2CH 2_Chroniques 33-36,LAM Lamentations 1-5,EZK Ézéchiel 1-48,DAN Daniel 1-12,EZR Esdras 1-6,HAG Aggée 1-2,ZEC Zacharie 1-14,EST Esther 1-10,EZR Esdras 7-10,NEH Néhémie 1-13,MAL Malachie 1-4,MAT Matthieu 1-28,MRK Marc 1-16,LUK Luc 1-24,JHN Jean 1-21,ACT Actes 1-14,JAS Jacques 1-5,GAL Galates 1-6,ACT Actes 15-18,1TH 1_Thessaloniciens 1-5,2TH 2_Thessaloniciens 1-3,ACT Actes 19-20,1CO 1_Corinthiens 1-16,2CO 2_Corinthiens 1-13,ROM Romains 1-16,ACT Actes 21-28,EPH Éphésiens 1-6,PHP Philippiens 1-4,COL Colossiens 1-4,PHM Philémon 1-1,1TI 1_Timothée 1-6,TIT Tite 1-3,1PE 1_Pierre 1-5,HEB Hébreux 1-13,2TI 2_Timothée 1-4,2PE 2_Pierre 1-3,JUD Jude 1-1,1JN 1_Jean 1-5,2JN 2_Jean 1-1,3JN 3_Jean 1-1,REV Apocalypse 1-22";
@@ -180,7 +181,7 @@ async function show(list,target){LASTSHOW=[list,target];
    if(v.type==='heading'){if(x.a||x.b)continue;const t=document.createElement('h3');t.textContent=verseText(v);out.append(t);p=null}
    else if(v.type==='verse'){if((x.a&&v.number<x.a)||(x.b&&v.number>x.b))continue;if(!p){p=document.createElement('p');out.append(p)}const w=document.createElement('span'),n=document.createElement('sup');n.textContent=v.number;w.append(n,verseText(v)+' ');Object.assign(w.dataset,{b:x.id,c:x.c,v:v.number});if(v.number===target)w.className='hit';p.append(w)}
   }
- }if(mine===token){box.replaceChildren(out);where();selDraw();box.querySelector('.hit')?.scrollIntoView({block:'start'})}}
+ }if(mine===token){box.replaceChildren(out);where();selDraw();{const h=box.querySelector('.hit');if(h)h.scrollIntoView({block:'start'})}}}
  catch{if(mine===token)box.textContent='Texte indisponible. Connectez-vous à Internet puis réessayez, ou téléchargez la Bible dans les réglages (lecture hors connexion).'}
 }
 const load=()=>show(PLAN[sel]);
@@ -189,7 +190,7 @@ let curRef={b:'GEN',c:1};
 function where(){
  const line=$('bar').getBoundingClientRect().bottom+40,box=$('text').getBoundingClientRect();let cur;
  if(box.height&&box.bottom>line&&box.top<innerHeight)for(const w of $('text').querySelectorAll('span[data-v]')){
-  if(cur&&w.getClientRects()[0]?.top>line)break;cur=w}
+  const r0=w.getClientRects()[0];if(cur&&r0&&r0.top>line)break;cur=w}
  let t=cur?(LANG==='en'?BN_EN[cur.dataset.b]:BOOK[cur.dataset.b].n)+' '+cur.dataset.c+' : '+cur.dataset.v:'📖';
  curRef=cur?{b:cur.dataset.b,c:+cur.dataset.c}:curRef;
  if($('where').textContent!==t)$('where').textContent=t;
@@ -215,7 +216,7 @@ $('selcopy').onclick=copy;$('selshare').onclick=()=>navigator.share?navigator.sh
 $('up').onclick=()=>scrollTo({top:0,behavior:'smooth'});
 const mode=d=>{$('day').hidden=!d;$('mark').hidden=!d;$('back').hidden=d;$('mtop').hidden=$('mview').hidden=true};
 function go(i){mode(true);sel=clamp(i);draw();load()}
-const BOOK={};for(const x of CH){BOOK[x.id]??={n:x.n,max:0};BOOK[x.id].max=Math.max(BOOK[x.id].max,x.c)}
+const BOOK={};for(const x of CH){if(!BOOK[x.id])BOOK[x.id]={n:x.n,max:0};BOOK[x.id].max=Math.max(BOOK[x.id].max,x.c)}
 for(const id of CANON){$('book').add(new Option(BOOK[id].n,id));$('scope').add(new Option(BOOK[id].n,id))}
 const chapters=()=>$('chap').replaceChildren(...Array.from({length:BOOK[$('book').value].max},(_,i)=>new Option('Chapitre '+(i+1),i+1)));
 $('book').onchange=chapters;chapters();
@@ -285,7 +286,7 @@ const SC={nt:NT,jean:['JHN'],cor:['1CO','2CO']},DEF=['nt','jean','cor'];
 for(const k of [...DEF,'perso'])$('ft').add(new Option(CT[k].n,k));
 for(const k of DEF)$('cy').add(new Option(CT[k].n,k));
 const SRV=location.protocol==='file:'?'Ouvrez l’application depuis son adresse en ligne et non en double-cliquant sur index.html.':'Le serveur du Challenge est injoignable. Vérifiez votre connexion Internet.';
-const api=async(m,u,b)=>{let r;try{r=await fetch(u,{method:m,headers:{'content-type':'application/json','x-token':S.acct?.token||''},body:b&&JSON.stringify(b)})}catch{throw new Error(SRV)}
+const api=async(m,u,b)=>{let r;try{r=await fetch(u,{method:m,headers:{'content-type':'application/json','x-token':(S.acct&&S.acct.token)||''},body:b&&JSON.stringify(b)})}catch{throw new Error(SRV)}
  const j=await r.json().catch(()=>null);if(!j)throw new Error(SRV);if(!r.ok){const e=new Error(j.error||'Erreur');e.status=r.status;if(r.status===401&&S.acct){delete S.acct;S.joined={};save();cwho()}throw e}return j};
 const msg=t=>$('cmsg').textContent=t||'';
 const el=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;return e};
@@ -309,7 +310,7 @@ $('me').onclick=()=>{ACTA=null;account()};$('ano').onclick=closeAcct;
 $('aswitch').onclick=()=>amode(AM==='login'?'new':'login');
 $('ayes').onclick=async()=>{const d={username:$('au').value,country:$('ac').value,city:$('av').value,phone:$('ap').value,password:$('apw').value,current:$('aold').value};
  try{const r=await api('POST',AM==='edit'?'/api/update':AM==='login'?'/api/login':'/api/accounts',d);
-  S.acct={token:r.token||S.acct.token,username:r.username};if(AM==='login')S.joined={};save();const next=ACTA;closeAcct();refresh();next?.()}
+  S.acct={token:r.token||S.acct.token,username:r.username};if(AM==='login')S.joined={};save();const next=ACTA;closeAcct();refresh();if(next)next()}
  catch(e){$('ae').textContent=e.message}};
 $('alogout').onclick=async()=>{if(!HASPW){$('ae').textContent=trs('Enregistrez d’abord un mot de passe, sinon vous ne pourrez plus vous reconnecter.');return}
  try{await api('POST','/api/logout');forget()}catch(e){$('ae').textContent=e.message}};
@@ -351,7 +352,7 @@ async function cdet(id){CURC=id;
  }catch(e){lost(e)||msg(e.message)}
 }
 function party(){for(let i=0;i<40;i++){const e=el('span',['🌸','⭐','🌼','✨'][i%4]);e.className='fall';e.style.left=Math.random()*95+'vw';e.style.animationDelay=Math.random()*2+'s';document.body.append(e);setTimeout(()=>e.remove(),7000)}}
-const num=v=>/^\d+$/.test(String(v).trim())?+v:0,chk=()=>document.querySelector('input[name=cm]:checked')?.value;
+const num=v=>/^\d+$/.test(String(v).trim())?+v:0,chk=()=>(document.querySelector('input[name=cm]:checked')||{}).value;
 function rowAdd(){
  const f=document.createElement('fieldset'),bk=document.createElement('select'),c1=document.createElement('select'),c2=document.createElement('select'),v1=document.createElement('input'),v2=document.createElement('input'),rm=el('button','Retirer ce livre');
  f.className='prow';for(const id of CANON)bk.add(new Option(BOOK[id].n,id));
@@ -422,7 +423,7 @@ if(typeof MED2027 !== 'undefined' && Array.isArray(MED2027) && MED2027.length){
   mode(false);$('med').open=false;$('search').open=false;$('chal').open=false;clearInterval(TI);
   top.replaceChildren(el('h3',M.n),el('p',fmt(e.e)+' : '+refLabel(p)));top.hidden=false;
   const rows=M.s.map(([t,h,tm],i)=>{const l=document.createElement('label'),ta=document.createElement('textarea');l.dataset.t=t;ta.rows=2;l.append(el('b',(i+1)+'. '+t),el('small',h));
-   if(tm){const r=el('p','');r.className='row';const out=el('b','');for(const mn of[1,5,10]){const b=el('button',mn+' min');b.onclick=()=>{clearInterval(TI);let q=mn*60;TI=setInterval(()=>{if(q<=0){clearInterval(TI);out.textContent='Terminé';navigator.vibrate?.(300)}else{out.textContent=Math.floor(q/60)+':'+String(q%60).padStart(2,'0');q--}},1000)};r.append(b)}r.append(out);l.append(r)}
+   if(tm){const r=el('p','');r.className='row';const out=el('b','');for(const mn of[1,5,10]){const b=el('button',mn+' min');b.onclick=()=>{clearInterval(TI);let q=mn*60;TI=setInterval(()=>{if(q<=0){clearInterval(TI);out.textContent='Terminé';navigator.vibrate&&navigator.vibrate(300)}else{out.textContent=Math.floor(q/60)+':'+String(q%60).padStart(2,'0');q--}},1000)};r.append(b)}r.append(out);l.append(r)}
    l.append(ta);return l});
   const sb=el('button','Terminer la méditation');sb.id='msave';
   sb.onclick=()=>{S.med.journal.unshift({p:iso(e.e),d:today(),ref:refLabel(p),r:e.ref,mid:S.med.method,s:rows.map(l=>[l.dataset.t,l.querySelector('textarea').value.trim()])});save();clearInterval(TI);go(sel);medDraw();$('med').open=true};
@@ -440,7 +441,7 @@ if(typeof MED2027 !== 'undefined' && Array.isArray(MED2027) && MED2027.length){
 /* --- LANGUE FR/EN : mise à jour de l’affichage quand on change de langue --- */
 let BN_FR;
 window.onLang=function(){
- if(!BN_FR){BN_FR={};for(const x of CH)BN_FR[x.id]??=x.n}
+ if(!BN_FR){BN_FR={};for(const x of CH)if(!BN_FR[x.id])BN_FR[x.id]=x.n}
  const N=LANG==='en'?BN_EN:BN_FR;for(const x of CH)x.n=N[x.id];for(const id in BOOK)BOOK[id].n=N[id];
  document.querySelectorAll('select option').forEach(o=>{if(BOOK[o.value])o.textContent=BOOK[o.value].n});
  const run=f=>{try{f()}catch(e){console.error(e)}};
