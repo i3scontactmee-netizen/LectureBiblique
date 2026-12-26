@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diagnostic</title></head>
+<body style="font:16px sans-serif;padding:12px;word-wrap:break-word"><h2>Diagnostic du téléphone</h2><div id="o">JavaScript est désactivé.</div>
+<script>
+(function(){
+var u=navigator.userAgent,c=/Chrome\/(\d+)/.exec(u),f=/Firefox\/(\d+)/.exec(u),r=[];
+function ok(n,v){r.push((v?'OUI : ':'NON : ')+n)}
+function code(s){try{new Function(s);return true}catch(e){return false}}
+r.push('Navigateur : '+(c?'Chrome/WebView '+c[1]:f?'Firefox '+f[1]:'inconnu'));
+ok('const, fonctions fléchées',code('"use strict";const a=()=>1'));
+ok('async',code('async function a(){await 1}'));
+ok('fetch',!!window.fetch);
+ok('couleurs CSS (variables)',!!(window.CSS&&CSS.supports&&CSS.supports('--a','0')));
+ok('fenêtres dialog',!!window.HTMLDialogElement);
+ok('mode hors connexion','serviceWorker' in navigator);
+r.push(u);
+document.getElementById('o').innerHTML='';
+for(var i=0;i<r.length;i++){var p=document.createElement('p');p.appendChild(document.createTextNode(r[i]));document.getElementById('o').appendChild(p)}
+})();
+</script></body></html>
