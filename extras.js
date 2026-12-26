@@ -84,17 +84,12 @@ for(const i of P_){const x=btn('Fermer',()=>{$(i).open=false});x.className='clos
 $('params').append(btn('Fermer',()=>{$('params').hidden=true}));
 if(K.on)mode_(true);
 
-/* Bouton d'installation de l'application */
-const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-if(!installed){
- let ask;const ib=btn('',null),help=el('p'),box=el('div');box.id='install';help.hidden=true;box.append(ib,help);$('tabs').before(box);
- const txt=()=>{ib.textContent=T('📲 Installer l’application','📲 Install the app');
-  help.textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)
-  ?T('Ouvrez ce site dans Safari, touchez Partager puis « Sur l’écran d’accueil ».','Open this site in Safari, tap Share, then “Add to Home Screen”.')
-  :T('Ouvrez le menu ⋮ du navigateur puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ». Si vous venez de WhatsApp ou Facebook, ouvrez d’abord le site dans Chrome.','Open the browser menu ⋮ and choose “Install app” or “Add to Home screen”. If you came from WhatsApp or Facebook, open the site in Chrome first.')};
- txt();$('lang').addEventListener('click',()=>setTimeout(txt));
- addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
- addEventListener('appinstalled',()=>{box.hidden=true});
- ib.onclick=()=>{if(ask){ask.prompt();ask=null}else help.hidden=!help.hidden};
-}
+/* Explication « Comment installer », dans les Paramètres */
+const how=el('details'),ht=el('summary'),hp=[el('p'),el('p'),el('p')];how.id='howto';how.append(ht,...hp);
+$('params').insertBefore(how,$('params').lastElementChild);
+const txt=()=>{ht.textContent=T('Comment installer','How to install');
+ hp[0].textContent=T('Android : ouvrez le site dans Chrome, touchez le menu ⋮ puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».','Android: open the site in Chrome, tap the ⋮ menu, then “Install app” or “Add to Home screen”.');
+ hp[1].textContent=T('iPhone ou iPad : ouvrez le site dans Safari, touchez Partager puis « Sur l’écran d’accueil ».','iPhone or iPad: open the site in Safari, tap Share, then “Add to Home Screen”.');
+ hp[2].textContent=T('Vous venez de WhatsApp ou Facebook ? Ouvrez d’abord le lien dans Chrome ou Safari.','Coming from WhatsApp or Facebook? Open the link in Chrome or Safari first.')};
+txt();$('lang').addEventListener('click',()=>setTimeout(txt));
 })();
