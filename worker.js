@@ -63,7 +63,7 @@ export default {
       let b = {};
       if (post) {
         const txt = await request.text();
-        if (txt.length > 1e4) throw new E(413, 'Requête trop grande');
+        if (txt.length > (p === '/api/data' ? 4e5 : 1e4)) throw new E(413, 'Requête trop grande');
         try { b = JSON.parse(txt || '{}'); } catch { throw new E(400, 'JSON invalide'); }
       }
 
@@ -96,6 +96,23 @@ export default {
       }
 
       if (['/api/accounts', '/api/login', '/api/me', '/api/update', '/api/delete-me'].includes(p)) await authTable(db);
+      if (p === '/api/data' || p === '/api/delete-me') await db.prepare('CREATE TABLE IF NOT EXISTS userdata (account_id TEXT, kind TEXT, data TEXT, v INTEGER, PRIMARY KEY (account_id, kind))').run();
+
+      // Mémo et Projet : chaque compte ne lit et n'écrit que ses propres données
+      if (p === '/api/data') {
+        const a = auth();
+        const kind = get ? new URL(request.url).searchParams.get('kind') : b.kind;
+        if (kind !== 'memo' && kind !== 'proj') throw new E(400, 'Type inconnu');
+        const row = await db.prepare('SELECT data, v FROM userdata WHERE account_id = ? AND kind = ?').bind(a.id, kind).first();
+        if (get) return resJson(200, row ? { data: row.data, v: row.v } : { data: '[]', v: 0 });
+        let list; try { list = JSON.parse(b.data); } catch (e) { list = null; }
+        if (!Array.isArray(list)) throw new E(400, 'Données invalides');
+        if (b.data.length > 2e5) throw new E(413, 'Espace plein : supprimez des notes ou des projets');
+        const v = row ? row.v : 0;
+        if (b.v !== v) throw new E(409, 'Données modifiées ailleurs');
+        await db.prepare('INSERT OR REPLACE INTO userdata (account_id, kind, data, v) VALUES (?, ?, ?, ?)').bind(a.id, kind, b.data, v + 1).run();
+        return resJson(200, { v: v + 1 });
+      }
 
       if (post && p === '/api/login') {
         const acc = await db.prepare('SELECT * FROM accounts WHERE LOWER(name) = LOWER(?)').bind(clean(b.username, 20)).first();
@@ -235,6 +252,7 @@ export default {
           db.prepare('DELETE FROM members WHERE account_id = ?').bind(a.id),
           db.prepare('DELETE FROM challenges WHERE id NOT IN (SELECT DISTINCT challenge_id FROM members)'),
           db.prepare('DELETE FROM auth WHERE account_id = ?').bind(a.id),
+          db.prepare('DELETE FROM userdata WHERE account_id = ?').bind(a.id),
           db.prepare('DELETE FROM accounts WHERE id = ?').bind(a.id)
         ]);
         return resJson(200, { ok: 1 });

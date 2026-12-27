@@ -33,19 +33,13 @@ function edit(p){
 function txt(v,n){return typeof v==='string'?v.slice(0,n):''}
 function clean(p){return {name:txt(p.name,100)||'Projet',aim:txt(p.aim,600),verse:txt(p.verse,100),start:txt(p.start,10),end:txt(p.end,10),result:txt(p.result,600),
  goals:(Array.isArray(p.goals)?p.goals:[]).map(function(g){return {t:txt(g.t,100),tasks:(Array.isArray(g.tasks)?g.tasks:[]).map(function(a){return {t:txt(a.t,100),date:txt(a.date,10),done:a.done===true}})}})}}
-function transfer(){var r=el('div',null,'line'),f=el('input');f.type='file';f.accept='.json,application/json';f.hidden=true;
- r.append(btn(T('Exporter','Export'),function(){var a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(all())],{type:'application/json'}));a.download='mes-projets.json';document.body.append(a);a.click();a.remove()},'s'),btn(T('Importer','Import'),function(){f.click()},'s'),f);
- f.onchange=function(){var rd=new FileReader();rd.onload=function(){try{var l=all(),has=l.map(function(p){return JSON.stringify(clean(p))});
-   JSON.parse(rd.result).forEach(function(p){var c=clean(p);if(typeof p.name==='string'&&Array.isArray(p.goals)&&has.indexOf(JSON.stringify(c))<0)l.push(c)});save();draw()}catch(e){alert(T('Fichier non reconnu.','File not recognised.'))}};
-  if(f.files[0])rd.readAsText(f.files[0])};
- return r}
 function draw(){sum.textContent=T('Projet','Project');close.textContent=T('Fermer','Close');body.textContent='';
  if(!S.acct){open=null;body.append(el('p',T('Connectez-vous avec 👤 pour gérer vos projets.','Sign in with 👤 to manage your projects.')));return}
  var l=all();if(open&&l.indexOf(open)<0)open=null;
  if(open){edit(open).forEach(function(n){body.append(n)});return}
  l.forEach(function(p){var c=el('div',null,'goal'),h=el('div',null,'line');h.append(btn(p.name,function(){open=p;draw()},'link'),del(l,p,T('Supprimer ce projet ?','Delete this project?')));
   c.append(h,bar(pct(p)));if(p.end)c.append(el('small',T('Échéance : ','Deadline: ')+p.end,late(p.end,pct(p)===100)?'late':''));body.append(c)});
- body.append(adder(T('Nouveau projet (ex. Prier chaque matin)','New project (e.g. Pray every morning)'),100,function(v){open={name:v,goals:[],start:new Date().toISOString().slice(0,10)};l.push(open)}),transfer())}
+ body.append(adder(T('Nouveau projet (ex. Prier chaque matin)','New project (e.g. Pray every morning)'),100,function(v){open={name:v,goals:[],start:new Date().toISOString().slice(0,10)};l.push(open)}))}
 box.addEventListener('toggle',function(){if(box.open){['med','memo','chal','search'].forEach(function(i){$(i).open=false});draw()}});
 ['med','memo','chal','search'].forEach(function(i){$(i).addEventListener('toggle',function(){if($(i).open)box.open=false})});
 $('adlg').addEventListener('close',draw);$('lang').addEventListener('click',function(){setTimeout(draw)});

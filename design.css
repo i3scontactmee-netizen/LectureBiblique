@@ -31,3 +31,4 @@ body[data-page=search] #projet,body[data-page=med] #projet,body[data-page=chal] 
 .pbar{position:relative;height:.45rem;background:var(--soft);border-radius:1rem;margin:.3rem 2.8rem .3rem 0}.pbar i{display:block;height:100%;background:var(--gold);border-radius:1rem}.pbar small{position:absolute;right:-2.8rem;top:-.45rem}
 #projet .late{color:#d33}
 body[data-page=plus] #up{display:none}
+.etat{font-size:.72rem;opacity:.7;margin:.3rem 0}

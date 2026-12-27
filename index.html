@@ -313,11 +313,11 @@ $('me').onclick=()=>{ACTA=null;account()};$('ano').onclick=closeAcct;
 $('aswitch').onclick=()=>amode(AM==='login'?'new':'login');
 $('ayes').onclick=async()=>{const d={username:$('au').value,country:$('ac').value,city:$('av').value,phone:$('ap').value,password:$('apw').value,current:$('aold').value};
  try{const r=await api('POST',AM==='edit'?'/api/update':AM==='login'?'/api/login':'/api/accounts',d);
-  S.acct={token:r.token||S.acct.token,username:r.username};if(AM==='login')S.joined={};save();const next=ACTA;closeAcct();refresh();if(next)next()}
+  const old=AM==='edit'&&S.acct.username;if(old&&old!==r.username){for(const k of['memo','proj'])if(S[k]&&S[k][old]){S[k][r.username]=S[k][old];delete S[k][old]}for(const k of['memo','proj'])if(S.sync&&S.sync[old+':'+k]){S.sync[r.username+':'+k]=S.sync[old+':'+k];delete S.sync[old+':'+k]}}S.acct={token:r.token||S.acct.token,username:r.username};if(AM==='login')S.joined={};save();const next=ACTA;closeAcct();refresh();if(next)next()}
  catch(e){$('ae').textContent=e.message}};
 $('alogout').onclick=async()=>{if(!HASPW){$('ae').textContent=trs('Enregistrez d’abord un mot de passe, sinon vous ne pourrez plus vous reconnecter.');return}
  try{await api('POST','/api/logout');forget()}catch(e){$('ae').textContent=e.message}};
-$('adel').onclick=async()=>{if(!confirm(trs('Supprimer votre compte et vos participations ?')))return;try{await api('POST','/api/delete-me');forget()}catch(e){$('ae').textContent=e.message}};
+$('adel').onclick=async()=>{if(!confirm(trs('Supprimer votre compte et vos participations ?')))return;try{await api('POST','/api/delete-me');for(const k of['memo','proj']){if(S[k])delete S[k][S.acct.username];if(S.sync)delete S.sync[S.acct.username+':'+k]}forget()}catch(e){$('ae').textContent=e.message}};
 const dmy=x=>x.split('-').reverse().join('/');
 const period=c=>LANG==='en'?`From ${dmy(c.start)} to ${dmy(c.end)}, ${c.cycles} ${c.cycles===1?'time':'times'}`:`Du ${dmy(c.start)} au ${dmy(c.end)}, ${c.cycles} fois`;
 const markJoined=id=>{(S.joined=S.joined||{})[id]=1;save()};
@@ -489,4 +489,5 @@ try{S.theme=t==='auto'?undefined:t;save()}catch(e){try{var o=JSON.parse(localSto
 <script src="extras.js"></script>
 <script src="design.js"></script>
 <script src="projet.js"></script>
+<script src="sync.js"></script>
 </body></html>
