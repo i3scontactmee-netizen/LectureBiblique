@@ -170,8 +170,8 @@ function draw(){
  {const r=$('ref'),b=document.createElement('b');r.textContent=court(st+sel)+' : ';b.textContent=label(PLAN[sel]);r.append(b)}
  $('stats').innerHTML=stats('Cette semaine',mon,mon+6,'book')+stats('Ce mois',day(d.getUTCFullYear(),d.getUTCMonth(),1),day(d.getUTCFullYear(),d.getUTCMonth()+1,0),'cal');
  $('week').replaceChildren(...[...(LANG==='en'?'MTWTFSS':'LMMJVSD')].map((l,k)=>{const i=mon+k-st,b=document.createElement('button');b.textContent=l;b.disabled=i<0||i>=PLAN.length;b.className=(i in S.done?'done ':'')+(i===sel?'sel':'');b.onclick=()=>go(i);return b}));
- const m=$('mark');m.disabled=st+sel>t;
- m.textContent=m.disabled?'Disponible le '+fmt(st+sel):sel in S.done?'Lu (toucher pour annuler)':'Marquer comme lu';
+ const m=$('mark');
+ m.textContent=sel in S.done?'Lu (toucher pour annuler)':'Marquer comme lu';
  $('prev').disabled=!sel;$('next').disabled=sel===PLAN.length-1;$('start').value=S.start;
 }
 const verseText=v=>(v.content||[]).map(c=>typeof c==='string'?c:c.text||'').join(' ');
@@ -488,4 +488,5 @@ try{S.theme=t==='auto'?undefined:t;save()}catch(e){try{var o=JSON.parse(localSto
 </script>
 <script src="extras.js"></script>
 <script src="design.js"></script>
+<script src="projet.js"></script>
 </body></html>

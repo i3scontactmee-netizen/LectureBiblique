@@ -80,8 +80,8 @@ $('nq').oninput=list;memo.addEventListener('toggle',list);$('adlg').addEventList
 
 /* Sauvegarde et restauration des notes */
 const tools_=el('div'),file=el('input');tools_.id='mtools';file.type='file';file.accept='.json,application/json';file.hidden=true;
-const bk=btn('Sauvegarder mes notes',()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(notes())],{type:'application/json'}));a.download='mes-memos.json';document.body.append(a);a.click();a.remove()});
-tools_.append(bk,btn('Restaurer',()=>file.click()),file);$('mform').append(tools_);
+const bk=btn('Exporter',()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(notes())],{type:'application/json'}));a.download='mes-memos.json';document.body.append(a);a.click();a.remove()});
+tools_.append(bk,btn('Importer',()=>file.click()),file);$('mform').append(tools_);
 file.onchange=()=>{const r=new FileReader();r.onload=()=>{try{const l=notes(),has=new Set(l.map(x=>x.t+x.b));
  for(const x of JSON.parse(r.result))if(x&&['t','c','d','b'].every(k=>typeof x[k]==='string')&&!has.has(x.t+x.b))l.push({t:x.t.slice(0,60),c:x.c,d:x.d,b:x.b.slice(0,2000)});save();list()}catch(e){alert('Fichier non reconnu.')}};
  if(file.files[0])r.readAsText(file.files[0]);file.value=''};
