@@ -13,12 +13,17 @@ function go(p){
  scrollTo(0,0)}
 PAGES.forEach(function(d){var b=el('button');b.type='button';b.setAttribute('data-go',d[0]);b.onclick=function(){go(d[0])};dock.append(b)});
 document.body.append(dock);
+/* Les fenêtres doivent être hors des pages masquées, sinon elles bloquent l’écran sans s’afficher */
+Array.prototype.forEach.call(document.querySelectorAll('dialog'),function(d){document.body.append(d)});
 ['med','chal','search'].forEach(function(i){$(i).addEventListener('toggle',function(){
  var here=document.body.getAttribute('data-page');
  if($(i).open&&here!==i)go(i);else if(!$(i).open&&here===i)go('home')})});
 /* Dès qu'un passage ou une méditation s'ouvre, revenir à la page de lecture */
 new MutationObserver(function(){if(!$('back').hidden)go('home')}).observe($('back'),{attributes:true,attributeFilter:['hidden']});
-['pok','dyes'].forEach(function(i){$(i).addEventListener('click',function(){go('home')})});
+$('pok').addEventListener('click',function(){go('home')});
+/* #dyes sert aussi aux méthodes de méditation : ne réagir qu'au choix d'un programme */
+var estProgramme=function(){var t=$('dt').textContent;return Object.keys(NAMES).some(function(k){return t===NAMES[k]||t===trs(NAMES[k])})};
+$('dyes').addEventListener('click',function(){if(estProgramme())go('home')});
 /* « Programmer ICI » : seulement tant que le lecteur n'a rien programmé */
 var start=el('button'),cal=$('start');start.id='gobtn';$('ref').after(start);
 var fait=function(){return !!(S.prog||S.saved||Object.keys(S.done).length)};
@@ -27,7 +32,7 @@ var valide=function(){S.prog=1;save();maj()};
 start.onclick=function(){go('plus');cal.value='';cal.scrollIntoView({block:'center'});cal.focus();try{cal.showPicker()}catch(e){}};
 cal.addEventListener('change',function(){if(cal.value){valide();go('home')}});
 cal.addEventListener('blur',function(){if(!cal.value)cal.value=S.start});
-$('dyes').addEventListener('click',function(){if($('planlist').children.length&&$('plans').open===false)valide()});
+$('dyes').addEventListener('click',function(){if(estProgramme())valide()});
 new MutationObserver(maj).observe($('ref'),{childList:true});maj();
 /* Loupe à côté de la référence, sur la page d'accueil */
 var loupe=el('button','🔍');loupe.id='loupe';loupe.type='button';loupe.setAttribute('aria-label','Recherche');loupe.onclick=function(){go('search')};$('where').after(loupe);
