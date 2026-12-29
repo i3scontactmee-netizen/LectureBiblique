@@ -224,7 +224,7 @@ const EN={
 "L’attente et les prophéties": "The wait and the prophecies",
 "La venue du Sauveur": "The coming of the Savior",
 "Jésus, lumière du monde": "Jesus, light of the world",
-"Noël et l’incarnation": "Christmas and the incarnation",
+"Jésus, sa venue et sa mission": "Jesus, his coming and his mission",
 "L’espérance de son retour": "The hope of his return",
 "Nom d’utilisateur (3 caractères minimum), pays et ville obligatoires": "Username (3 characters minimum), country and city are required",
 "Un compte existe déjà sur cet appareil : un seul compte est autorisé.": "An account already exists on this device: only one account is allowed.",
