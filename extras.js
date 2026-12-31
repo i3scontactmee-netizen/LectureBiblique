@@ -67,15 +67,15 @@ $('lang').addEventListener('click',()=>setTimeout(()=>{label();if(K.on){draw();s
 $('planlist').addEventListener('click',()=>mode_(false));
 
 /* Mémo : notes enregistrées sur l'appareil, par compte */
-const memo=el('details');memo.id='memo';memo.innerHTML=`<summary>Mémo</summary><div id="mform"><input id="nt" maxlength="60" placeholder="Titre"><select id="ncat"><option>Prédication</option><option>Étude</option><option>Prière</option><option>Personnel</option></select><textarea id="nb" rows="5" maxlength="2000" placeholder="Ma note"></textarea><p class="row"><button id="nsave">Enregistrer la note</button></p><input id="nq" type="search" placeholder="Chercher dans mes notes"><div id="nl"></div></div><p id="nmsg"></p>`;
+const memo=el('details');memo.id='memo';memo.innerHTML=`<summary>Mémo</summary><div id="mform"><input id="nt" maxlength="60" placeholder="Titre"><input id="no" maxlength="60" placeholder="Orateur"><select id="ncat"><option>Prédication</option><option>Étude</option><option>Prière</option><option>Personnel</option></select><textarea id="nb" rows="5" maxlength="2000" placeholder="Ma note"></textarea><p class="row"><button id="nsave">Enregistrer la note</button></p><input id="nq" type="search" placeholder="Chercher dans mes notes"><div id="nl"></div></div><p id="nmsg"></p>`;
 $('med').after(memo);let edit;
 const notes=()=>{S.memo=S.memo||{};return S.memo[S.acct.username]=S.memo[S.acct.username]||[]};
 function list(){const ok=!!S.acct;$('mform').hidden=!ok;$('nmsg').replaceChildren(...ok?[]:['Créez un compte ou connectez-vous pour prendre des notes. ',btn('Mon compte',()=>account())]);if(!ok)return;
- const q=$('nq').value.toLowerCase();$('nl').replaceChildren(...notes().filter(x=>(x.t+x.c+x.b).toLowerCase().includes(q)).map(x=>{const a=el('article'),r=el('p','','row');
-  r.append(btn('Modifier',()=>{edit=x;$('nt').value=x.t;$('ncat').value=x.c;$('nb').value=x.b;$('nt').focus()}),btn('Supprimer',()=>{if(confirm('Supprimer cette note ?')){notes().splice(notes().indexOf(x),1);save();list()}}));
-  a.append(el('b',x.t),el('small',x.c+', '+x.d),el('p',x.b),r);return a}))}
+ const q=$('nq').value.toLowerCase();$('nl').replaceChildren(...notes().filter(x=>(x.t+x.c+x.b+(x.o||'')).toLowerCase().includes(q)).map(x=>{const a=el('article'),r=el('p','','row');
+  r.append(btn('Modifier',()=>{edit=x;$('nt').value=x.t;$('no').value=x.o||'';$('ncat').value=x.c;$('nb').value=x.b;$('nt').focus()}),btn('Supprimer',()=>{if(confirm('Supprimer cette note ?')){notes().splice(notes().indexOf(x),1);save();list()}}));
+  a.append(el('b',x.t),el('small',(x.o?'Orateur : '+x.o+' · ':'')+x.c+', '+x.d),el('p',x.b),r);return a}))}
 $('nsave').onclick=()=>{const b=$('nb').value.trim();if(!b)return;const l=notes(),i=l.indexOf(edit);if(i>=0)l.splice(i,1);
- l.unshift({t:$('nt').value.trim()||'Sans titre',c:$('ncat').value,b,d:new Date().toLocaleDateString('fr-FR')});edit=null;$('nt').value=$('nb').value='';save();list()};
+ l.unshift({t:$('nt').value.trim()||'Sans titre',c:$('ncat').value,o:$('no').value.trim(),b,d:new Date().toLocaleDateString('fr-FR')});edit=null;$('nt').value=$('no').value=$('nb').value='';save();list()};
 $('nq').oninput=list;memo.addEventListener('toggle',list);$('adlg').addEventListener('close',list);
 
 /* Boutons Fermer et un seul panneau ouvert */
